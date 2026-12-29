@@ -2,12 +2,12 @@ import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { requireAdmin, logAudit } from "./lib/admin";
-import { getSetting, setSetting, DEFAULT_STORE, DEFAULT_THEME, DEFAULT_HOMEPAGE } from "./lib/data";
+import { getSetting, setSetting, DEFAULT_STORE, DEFAULT_THEME, DEFAULT_HOMEPAGE, LEGACY_STORE_NAMES, LEGACY_SEO_TITLES, LEGACY_SITE_NAMES, LEGACY_FOOTER_ABOUT } from "./lib/data";
 import { DEFAULT_PAGES } from "./lib/defaultPages";
 import { buildShareMeta, shareMetaTags } from "./lib/seo";
 
 /**
- * Migration idempotente: garante Apollo Craft + tema azul/navy. Só preenche o
+ * Migration idempotente: garante ApolloCraft Shop + tema azul/navy. Só preenche o
  * que ainda usa o valor padrão antigo (NexaStore, RubyCraft, tema claro),
  * sem sobrescrever personalizações reais do admin.
  */
@@ -85,6 +85,35 @@ export const applyBrandDefaults = internalMutation({
       await setSetting(ctx, "theme", {
         ...DEFAULT_THEME,
         radius: typeof theme.radius === "number" ? theme.radius : DEFAULT_THEME.radius,
+      });
+    }
+
+    // Nome: só troca os padrões antigos (NexaStore, Apollo Craft, etc.).
+    // Título, descrição e SEO editados no painel não entram aqui.
+    const current = (await getSetting(ctx, "store")) as any;
+    if (current) {
+      const next = { ...current, seo: { ...(current.seo ?? {}) } };
+      let changed = false;
+      if ((LEGACY_STORE_NAMES as readonly string[]).includes(current.name)) {
+        next.name = DEFAULT_STORE.name;
+        changed = true;
+      }
+      if ((LEGACY_SEO_TITLES as readonly string[]).includes(current.seo?.title)) {
+        next.seo.title = DEFAULT_STORE.seo.title;
+        changed = true;
+      }
+      if ((LEGACY_SITE_NAMES as readonly string[]).includes(current.seo?.siteName)) {
+        next.seo.siteName = DEFAULT_STORE.seo.siteName;
+        changed = true;
+      }
+      if (changed) await setSetting(ctx, "store", next);
+    }
+    const footer = (await getSetting(ctx, "footer")) as any;
+    if (footer?.about === LEGACY_FOOTER_ABOUT) {
+      await setSetting(ctx, "footer", {
+        ...footer,
+        about:
+          "ApolloCraft Shop — sua loja de confiança com entrega automática e pagamento seguro via PIX.",
       });
     }
 
@@ -340,7 +369,7 @@ export const resetTheme = mutation({
   },
 });
 
-/** Aplica a identidade Apollo Craft + tema azul/navy (executa a migration acima). */
+/** Aplica a identidade ApolloCraft Shop + tema azul/navy (executa a migration acima). */
 export const applyBrand = mutation({
   args: {},
   handler: async (ctx) => {

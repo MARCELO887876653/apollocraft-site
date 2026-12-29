@@ -126,7 +126,7 @@ export const notifyAll = internalAction({
     ctx,
     { storeName, storeUrl }: { storeName?: string; storeUrl?: string },
   ): Promise<{ sent: number; failed: number; remaining: number }> => {
-    const name = storeName?.trim() || "Apollo Craft";
+    const name = storeName?.trim() || "ApolloCraft Shop";
     const url = storeUrl?.trim() || "https://apollocraft.online";
 
     const pending: Array<{ id: string; email: string }> = await ctx.runQuery(

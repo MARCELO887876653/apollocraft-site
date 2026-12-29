@@ -64,7 +64,7 @@ export function buildBody(event: string, payload: Record<string, any>, url: stri
           title: DISCORD_TITLES[event] ?? event,
           color: DISCORD_COLORS[event] ?? 0x38bdf8,
           fields,
-          footer: { text: "Apollo Craft" },
+          footer: { text: "ApolloCraft Shop" },
           timestamp: new Date().toISOString(),
         },
       ],

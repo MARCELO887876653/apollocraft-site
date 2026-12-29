@@ -50,12 +50,12 @@ describe("applyShareMeta", () => {
     const doc = fakeDocument();
 
     applyShareMeta(
-      { title: "Apollo Craft", image: null },
+      { title: "ApolloCraft Shop", image: null },
       [TAG],
       doc as unknown as ShareMetaDocument,
     );
 
-    expect(doc.title).toBe("Apollo Craft");
+    expect(doc.title).toBe("ApolloCraft Shop");
     expect(doc.metas).toHaveLength(1);
     expect(doc.metas[0].getAttribute("property")).toBe("og:title");
     expect(doc.metas[0].getAttribute("content")).toBe("Apollo");

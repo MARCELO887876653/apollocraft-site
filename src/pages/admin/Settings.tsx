@@ -281,7 +281,7 @@ export default function AdminSettings() {
                 maxLength={70}
                 value={form.seo.title}
                 onChange={(e) => set("seo", { ...form.seo, title: e.target.value })}
-                placeholder="Apollo Craft — Loja Oficial"
+                placeholder="ApolloCraft Shop — Loja Oficial"
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 {form.seo.title.length}/70 · aparece em negrito, como link.
@@ -336,7 +336,7 @@ export default function AdminSettings() {
                 <Input
                   value={form.seo.siteName ?? ""}
                   onChange={(e) => set("seo", { ...form.seo, siteName: e.target.value })}
-                  placeholder={form.name || "Apollo Craft"}
+                  placeholder={form.name || "ApolloCraft Shop"}
                 />
               </div>
               <div>

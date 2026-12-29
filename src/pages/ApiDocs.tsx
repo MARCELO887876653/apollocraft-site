@@ -100,7 +100,7 @@ export default function ApiDocs() {
             <Zap className="size-4.5 text-sky-950" />
           </span>
           <div>
-            <p className="text-sm font-extrabold leading-tight">API de Entregas · Apollo Craft</p>
+            <p className="text-sm font-extrabold leading-tight">API de Entregas · ApolloCraft Shop</p>
             <p className="text-[11px] text-muted-foreground">v1 · fila de comandos para addons</p>
           </div>
           <div className="ml-auto flex items-center gap-2">

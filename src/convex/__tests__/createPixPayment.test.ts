@@ -54,7 +54,7 @@ async function seedOrder(t: T, opts: { withOwner?: boolean } = {}) {
     });
     await ctx.db.insert("settings", {
       key: "store",
-      value: { name: "Apollo Craft" },
+      value: { name: "ApolloCraft Shop" },
       updatedAt: now,
     });
     const ownerId = opts.withOwner

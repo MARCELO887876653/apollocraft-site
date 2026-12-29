@@ -13,10 +13,10 @@ export const DEFAULT_PAGES: Array<{ slug: string; title: string; content: string
     slug: "termos",
     title: "Termos de Serviço",
     content: `## 1. Aceitação dos termos
-Ao acessar a Loja - Apollo Craft e realizar qualquer pedido, você declara que leu, entendeu e concorda integralmente com estes Termos de Serviço e com a nossa Política de Privacidade. Caso não concorde com qualquer ponto abaixo, não utilize a loja.
+Ao acessar a Loja - ApolloCraft Shop e realizar qualquer pedido, você declara que leu, entendeu e concorda integralmente com estes Termos de Serviço e com a nossa Política de Privacidade. Caso não concorde com qualquer ponto abaixo, não utilize a loja.
 
 ## 2. Sobre a loja
-A Apollo Craft é uma loja digital de produtos para servidores de Minecraft — kits, VIPs, cash, moedas e itens virtuais. Todos os produtos são 100% digitais e entregues de forma automática, diretamente no jogo ou na sua conta.
+A ApolloCraft Shop é uma loja digital de produtos para servidores de Minecraft — kits, VIPs, cash, moedas e itens virtuais. Todos os produtos são 100% digitais e entregues de forma automática, diretamente no jogo ou na sua conta.
 
 ## 3. Pedidos e pagamento
 - Os preços são exibidos em reais (BRL) e podem ser alterados a qualquer momento, sem aviso prévio.
@@ -50,7 +50,7 @@ Estes termos podem ser atualizados a qualquer momento. A versão publicada nesta
 
 ---
 
-> Ao finalizar uma compra na Apollo Craft, você confirma que leu e concorda com estes termos — em especial com a política de NÃO devolução após a entrega do produto digital.`,
+> Ao finalizar uma compra na ApolloCraft Shop, você confirma que leu e concorda com estes termos — em especial com a política de NÃO devolução após a entrega do produto digital.`,
   },
   {
     slug: "privacidade",

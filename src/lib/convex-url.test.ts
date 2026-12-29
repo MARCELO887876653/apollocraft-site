@@ -118,7 +118,7 @@ describe("deploymentServesStore", () => {
       vi.fn(async (url: string, init?: RequestInit) => {
         seenUrl = String(url);
         seenInit = init;
-        return fakeResponse({ status: "success", value: { name: "Apollo Craft" } });
+        return fakeResponse({ status: "success", value: { name: "ApolloCraft Shop" } });
       }),
     );
 

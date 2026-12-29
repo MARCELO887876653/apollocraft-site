@@ -30,10 +30,10 @@ export type ShareMeta = {
 };
 
 /** Usados enquanto a loja não personaliza a bio (nada de card vazio). */
-export const SHARE_FALLBACK_TITLE = "Apollo Craft — Loja Oficial";
+export const SHARE_FALLBACK_TITLE = "ApolloCraft Shop — Loja Oficial";
 export const SHARE_FALLBACK_DESCRIPTION =
   "Compre VIPs, cash e upgrades com entrega automática e pagamento seguro via PIX.";
-const SHARE_FALLBACK_SITE_NAME = "Apollo Craft";
+const SHARE_FALLBACK_SITE_NAME = "ApolloCraft Shop";
 const DEFAULT_THEME_COLOR = "#0b1017";
 
 /** URLs de GIF animado (as do Convex Storage não têm extensão — aí vale a flag). */
