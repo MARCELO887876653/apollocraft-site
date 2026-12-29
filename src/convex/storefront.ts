@@ -2,6 +2,7 @@ import { query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import {
+  brandRenamePending,
   DEFAULT_HOMEPAGE,
   DEFAULT_STORE,
   DEFAULT_THEME,
@@ -63,6 +64,7 @@ export const getShell = query({
     const theme = ((await getSetting(ctx, "theme")) as ThemeConfig | null) ?? DEFAULT_THEME;
     const menu = ((await getSetting(ctx, "menu")) as MenuItemConfig[] | null) ?? [];
     const migrated = (await getSetting(ctx, "homepageCentralCartV2")) != null;
+    const footer = (await getSetting(ctx, "footer")) as { about?: string } | null;
 
     const meta = buildShareMeta(store, theme);
 
@@ -71,7 +73,7 @@ export const getShell = query({
       theme,
       menu,
       shareMeta: { meta, tags: shareMetaTags(meta) },
-      brandMigrationPending: !migrated,
+      brandMigrationPending: !migrated || brandRenamePending(store, footer),
     };
   },
 });

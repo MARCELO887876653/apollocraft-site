@@ -135,11 +135,11 @@ export default function OrderStatusPage() {
   useEffect(() => {
     if (order && order.paymentStatus === "pending" && !order.pixQrCode && !creatingPix && !pixFailed) {
       setCreatingPix(true);
-      createPix({ orderId: order._id as any })
+      createPix({ orderId: order._id as any, token: token || undefined })
         .catch(() => setPixFailed(true))
         .finally(() => setCreatingPix(false));
     }
-  }, [order, createPix, creatingPix, pixFailed]);
+  }, [order, createPix, creatingPix, pixFailed, token]);
 
   const copyPix = async () => {
     if (!order?.pixQrCode) return;
@@ -239,7 +239,7 @@ export default function OrderStatusPage() {
                   setCreatingPix(true);
                   setPixFailed(false);
                   try {
-                    await createPix({ orderId: order._id as any });
+                    await createPix({ orderId: order._id as any, token: token || undefined });
                   } catch (e) {
                     setPixFailed(true);
                     toast.error(e instanceof Error ? e.message : "Erro ao gerar PIX");

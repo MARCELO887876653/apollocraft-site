@@ -1,4 +1,4 @@
-# Apollo Craft — API de Entregas v1
+# ApolloCraft Shop — API de Entregas v1
 
 Documentação oficial do sistema de entrega automática da ApolloCraft.
 Base URL: `https://capable-akita-865.convex.site/api/v1`

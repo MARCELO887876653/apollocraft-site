@@ -141,7 +141,7 @@ if (typeof window !== "undefined") {
  */
 function RouteLoading() {
   const shell = useStoreShell();
-  const storeName = shell?.store?.name ?? "Apollo Craft";
+  const storeName = shell?.store?.name ?? "ApolloCraft Shop";
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="flex h-16 items-center border-b border-border/60 px-4">

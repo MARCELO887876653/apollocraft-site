@@ -128,7 +128,7 @@ export default function DiscordCallbackPage() {
 
   const canRestart = Boolean(discord?.enabled && discord.clientId);
   const redirectUri = discordRedirectUri(window.location.origin);
-  const storeName = store?.name ?? "Apollo Craft";
+  const storeName = store?.name ?? "ApolloCraft Shop";
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">

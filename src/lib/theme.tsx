@@ -38,7 +38,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const applyBrand = useMutation(api.settings.applyBrand);
   const migrationDone = useRef(false);
 
-  // Garante que lojas antigas migrem para a identidade Apollo Craft
+  // Garante que lojas antigas migrem para a identidade ApolloCraft Shop
   // (idempotente). Só roda quando o SERVIDOR diz que ainda falta: antes esta
   // mutation era chamada em toda visita, mesmo com a migração já aplicada.
   useEffect(() => {
@@ -85,7 +85,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.style.setProperty("--sidebar-border", c(theme.border || mix(fg, bg, 0.14)));
     root.style.setProperty("--sidebar-ring", c(primary));
 
-    // Sempre escuro na Apollo Craft
+    // Sempre escuro na ApolloCraft Shop
     root.classList.add("dark");
     root.style.colorScheme = "dark";
   }, [theme]);

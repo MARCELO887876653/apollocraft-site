@@ -40,7 +40,7 @@ export function MaintenanceGate({
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const storeName = store?.name ?? "Apollo Craft";
+  const storeName = store?.name ?? "ApolloCraft Shop";
   const title = store?.maintenance?.title?.trim() || "Estamos em manutenção";
   const message =
     store?.maintenance?.message?.trim() ||

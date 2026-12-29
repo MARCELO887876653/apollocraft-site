@@ -3,7 +3,7 @@ import axios from "axios";
 import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
 
 /** Marca da loja usada nos e-mails de acesso. */
-const APP_NAME = "Apollo Craft";
+const APP_NAME = "ApolloCraft Shop";
 const SUPPORT_EMAIL = "suporte@apollocraft.online";
 const EXPIRES_MINUTES = 15;
 

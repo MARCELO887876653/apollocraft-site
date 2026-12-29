@@ -65,7 +65,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     | { enabled: boolean; clientId: string | null }
     | undefined;
   const [discordLoading, setDiscordLoading] = useState(false);
-  const storeName = store?.name ?? "Apollo Craft";
+  const storeName = store?.name ?? "ApolloCraft Shop";
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = resolveRedirectAfterAuth(

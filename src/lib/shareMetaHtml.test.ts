@@ -110,9 +110,9 @@ describe("injectShareMetaBlock", () => {
 describe("publishedShareMeta + shareMetaDiff", () => {
   const publishedHtml = [
     "<head>",
-    "<title>Apollo Craft — Loja Oficial</title>",
+    "<title>ApolloCraft Shop — Loja Oficial</title>",
     '<meta content="Compre VIPs, cash e upgrades." name="description" />',
-    '<meta property="og:site_name" content="Apollo Craft" />',
+    '<meta property="og:site_name" content="ApolloCraft Shop" />',
     '<meta content="https://cdn/antiga.png" property="og:image" />',
     "</head>",
   ].join("\n");
@@ -120,7 +120,7 @@ describe("publishedShareMeta + shareMetaDiff", () => {
   it("lê as tags publicadas mesmo com atributos fora de ordem", () => {
     const published = publishedShareMeta(publishedHtml);
 
-    expect(published.title).toBe("Apollo Craft — Loja Oficial");
+    expect(published.title).toBe("ApolloCraft Shop — Loja Oficial");
     expect(published.description).toBe("Compre VIPs, cash e upgrades.");
     expect(published.image).toBe("https://cdn/antiga.png");
     expect(published.hasTags).toBe(true);
@@ -128,10 +128,10 @@ describe("publishedShareMeta + shareMetaDiff", () => {
 
   it("aponta o que está desatualizado em relação ao painel", () => {
     const { stale, comparable } = shareMetaDiff(publishedShareMeta(publishedHtml), {
-      title: "Apollo Craft — Loja Oficial",
+      title: "ApolloCraft Shop — Loja Oficial",
       description: "Encontre os melhores kits para Minecraft.",
       image: "https://cdn/nova.png",
-      siteName: "Apollo Craft",
+      siteName: "ApolloCraft Shop",
     });
 
     expect(comparable).toBe(true);

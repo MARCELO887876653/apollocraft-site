@@ -159,7 +159,7 @@ function InstitutionalPage({ slug }: { slug: string }) {
           <>
             <div className="rounded-3xl border bg-card p-6 sm:p-10">
               <span className="inline-flex items-center gap-2 rounded-full border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">
-                <ShieldCheck className="size-3.5 text-sky-400" /> Apollo Craft
+                <ShieldCheck className="size-3.5 text-sky-400" /> ApolloCraft Shop
               </span>
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">{page.title}</h1>
               <p className="mt-2 text-sm text-muted-foreground">

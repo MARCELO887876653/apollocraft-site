@@ -35,7 +35,8 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const STORAGE_KEY = "nexastore-cart";
+const STORAGE_KEY = "apollocraft-shop-cart";
+const LEGACY_STORAGE_KEY = "nexastore-cart";
 
 interface Stored {
   items: CartItem[];
@@ -44,7 +45,7 @@ interface Stored {
 
 function load(): Stored {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return { items: [], coupon: null };
     const parsed = JSON.parse(raw) as Stored;
     const items = Array.isArray(parsed.items) ? parsed.items : [];
@@ -69,6 +70,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
       // storage cheio/indisponível — carrinho segue em memória
     }

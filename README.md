@@ -1,4 +1,4 @@
-# NexaStore — Plataforma de E-commerce Digital
+# ApolloCraft Shop — Plataforma de E-commerce Digital
 
 Plataforma completa de e-commerce digital (estilo Central Cart) construída com **React + Vite + Convex + Tailwind**, em português, com loja pública, checkout PIX (Mercado Pago), entrega automática e painel administrativo 100% configurável — **tudo editável pelo painel, sem tocar em código**.
 

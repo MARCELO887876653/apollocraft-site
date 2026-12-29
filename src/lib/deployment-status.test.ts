@@ -42,7 +42,7 @@ describe("checkDeployment", () => {
   test("servidor saudável responde ok", async () => {
     const fetchMock = vi.fn(async (_url: string, _init?: { body?: string }) => ({
       ok: true,
-      json: async () => ({ status: "success", value: { name: "Apollo Craft" } }),
+      json: async () => ({ status: "success", value: { name: "ApolloCraft Shop" } }),
     }));
     vi.stubGlobal("fetch", fetchMock);
     await expect(checkDeployment("https://loja.convex.cloud")).resolves.toEqual({ ok: true });

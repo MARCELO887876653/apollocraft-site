@@ -40,17 +40,17 @@ function resolveToken(config: GatewayConfig): string | null {
 // ─── Criar pagamento PIX ───
 
 export const createPixPayment = action({
-  args: { orderId: v.id("orders") },
-  handler: async (ctx: any, { orderId }: { orderId: any }) => {
-    const order: any = await ctx.runQuery(dataApi().internalGetOrder, { id: orderId });
+  args: { orderId: v.id("orders"), token: v.optional(v.string()) },
+  handler: async (ctx: any, { orderId, token }: { orderId: any; token?: string }) => {
+    const order: any = await ctx.runQuery(dataApi().internalGetOrder, { id: orderId, token });
     if (!order) throw new Error("Pedido não encontrado");
     if (order.paymentStatus === "paid") {
       return { alreadyPaid: true as const };
     }
 
     const config = await getGatewayConfig(ctx);
-    const token = resolveToken(config);
-    if (!token) {
+    const accessToken = resolveToken(config);
+    if (!accessToken) {
       throw new Error(
         "Gateway de pagamento não configurado. Configure o Mercado Pago no painel admin (Integrações → Mercado Pago) ou defina MERCADO_PAGO_ACCESS_TOKEN.",
       );
@@ -62,7 +62,7 @@ export const createPixPayment = action({
     const res = await fetch(`${MP_API}/v1/payments`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
         "X-Idempotency-Key": idempotencyKey,
       },

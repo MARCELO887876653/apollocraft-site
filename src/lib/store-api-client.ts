@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// SDK/helper reutilizável da API v1 (Apollo Craft).
+// SDK/helper reutilizável da API v1 (ApolloCraft Shop).
 //
 // Roda em Node 18+ (fetch global) E no Minecraft Bedrock Dedicated
 // Server. No BDS o `fetch` não existe: passe um `transport` baseado em

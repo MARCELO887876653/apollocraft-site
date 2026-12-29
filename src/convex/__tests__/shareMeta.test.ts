@@ -12,18 +12,18 @@ const tagsObject = (tags: ReturnType<typeof shareMetaTags>) =>
 describe("buildShareMeta", () => {
   it("usa a bio cadastrada no painel quando ela existe", () => {
     const meta = buildShareMeta({
-      name: "Apollo Craft",
+      name: "ApolloCraft Shop",
       logoUrl: "https://cdn/logo.png",
       seo: {
-        title: "Apollo Craft — VIPs até 50% OFF",
+        title: "ApolloCraft Shop — VIPs até 50% OFF",
         description: "Entrega automática no seu nick.",
         ogImage: "https://cdn/capa.gif",
-        siteName: "Apollo Craft",
+        siteName: "ApolloCraft Shop",
         themeColor: "#0ea5e9",
       },
     });
 
-    expect(meta.title).toBe("Apollo Craft — VIPs até 50% OFF");
+    expect(meta.title).toBe("ApolloCraft Shop — VIPs até 50% OFF");
     expect(meta.description).toBe("Entrega automática no seu nick.");
     expect(meta.image).toBe("https://cdn/capa.gif");
     expect(meta.themeColor).toBe("#0ea5e9");
@@ -60,7 +60,7 @@ describe("buildShareMeta", () => {
     expect(meta.title).toBe(SHARE_FALLBACK_TITLE);
     expect(meta.description).toBe(SHARE_FALLBACK_DESCRIPTION);
     expect(meta.image).toBeNull();
-    expect(meta.siteName).toBe("Apollo Craft");
+    expect(meta.siteName).toBe("ApolloCraft Shop");
     expect(meta.themeColor).toBe("#0b1017");
   });
 });

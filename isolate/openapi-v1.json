@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Apollo Craft — API v1",
+    "title": "ApolloCraft Shop — API v1",
     "version": "1.1.0",
     "description": "API própria de entregas automáticas e catálogo bidirecional para addons Minecraft Bedrock. Entrega por unidade × shulker (parts/part_index), confirmação individual e retry para offline/inventário cheio. Autenticação por `Authorization: Bearer sk_live_...` ou `X-Api-Key` (BDS). Erros no formato { errors: [{ message, code }] }."
   },

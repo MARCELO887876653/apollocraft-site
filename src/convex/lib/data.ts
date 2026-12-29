@@ -48,7 +48,7 @@ export async function setSetting(
 // ─── Defaults (usados como fallback caso a config não exista) ───
 
 export const DEFAULT_STORE = {
-  name: "Apollo Craft",
+  name: "ApolloCraft Shop",
   description: "A loja definitiva para VIPs, cash e upgrades do seu servidor — entrega automática 24/7.",
   logoUrl: "",
   faviconUrl: "",
@@ -75,17 +75,39 @@ export const DEFAULT_STORE = {
     { key: "uuid", label: "UUID do Minecraft", enabled: false, required: false },
   ],
   seo: {
-    title: "Apollo Craft — Loja Oficial",
+    title: "ApolloCraft Shop — Loja Oficial",
     description: "Compre VIPs, cash e upgrades com entrega automática e pagamento seguro via PIX.",
     ogImage: "",
     ogImageAnimated: false,
-    siteName: "Apollo Craft",
+    siteName: "ApolloCraft Shop",
     themeColor: "#0b1017",
     canonical: "",
   },
 };
 
-/** Tema dark permanente da Apollo Craft (estilo vitrine escura, azul gelo/ciano, CTA branco). */
+/** Nomes/textos padrão antigos. Só estes valores exatos são renomeados — texto editado no painel fica. */
+export const LEGACY_STORE_NAMES = ["NexaStore", "Loja", "ApolloCraft", "RubyCraft", "Apollo Craft"] as const;
+export const LEGACY_SEO_TITLES = ["ApolloCraft — Loja Oficial", "Apollo Craft — Loja Oficial"] as const;
+export const LEGACY_SITE_NAMES = ["NexaStore", "Loja", "ApolloCraft", "RubyCraft", "Apollo Craft"] as const;
+export const LEGACY_FOOTER_ABOUT =
+  "Apollo Craft — sua loja de confiança com entrega automática e pagamento seguro via PIX.";
+
+export function brandRenamePending(
+  store: { name?: string; seo?: { title?: string; siteName?: string } } | null | undefined,
+  footer?: { about?: string } | null,
+) {
+  const names: readonly string[] = LEGACY_STORE_NAMES;
+  const titles: readonly string[] = LEGACY_SEO_TITLES;
+  const sites: readonly string[] = LEGACY_SITE_NAMES;
+  return (
+    names.includes(store?.name ?? "") ||
+    titles.includes(store?.seo?.title ?? "") ||
+    sites.includes(store?.seo?.siteName ?? "") ||
+    footer?.about === LEGACY_FOOTER_ABOUT
+  );
+}
+
+/** Tema dark permanente da ApolloCraft Shop (estilo vitrine escura, azul gelo/ciano, CTA branco). */
 export const DEFAULT_THEME = {
   primary: "#38bdf8",
   primaryForeground: "#06121a",
@@ -123,7 +145,7 @@ export async function ensureDefaults(ctx: MutationCtx) {
       ],      [
         "footer",
         {
-          about: "Apollo Craft — sua loja de confiança com entrega automática e pagamento seguro via PIX.",
+          about: "ApolloCraft Shop — sua loja de confiança com entrega automática e pagamento seguro via PIX.",
           columns: [{ title: "Institucional", links: [{ label: "Termos de uso", url: "/p/termos" }, { label: "Privacidade", url: "/p/privacidade" }] }],
           copyright: "",
         },

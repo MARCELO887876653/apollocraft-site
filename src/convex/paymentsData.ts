@@ -1,5 +1,6 @@
 import { internalQuery, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { internal } from "./_generated/api";
 import { getSetting } from "./lib/data";
 import { applyPaidOrderToCustomer } from "./lib/customerTotals";
@@ -18,8 +19,22 @@ export const internalGetGatewayConfig = internalQuery({
 });
 
 export const internalGetOrder = internalQuery({
-  args: { id: v.id("orders") },
-  handler: async (ctx, { id }) => await ctx.db.get(id),
+  args: { id: v.id("orders"), token: v.optional(v.string()) },
+  handler: async (ctx, { id, token }) => {
+    const order = await ctx.db.get(id);
+    if (!order) return null;
+    // A geração do PIX só pode ser pedida por quem já pode ver o pedido:
+    // o convidado com o accessToken do link ou o cliente dono logado.
+    if (typeof token === "string" && token.length > 0 && token === order.accessToken) {
+      return order;
+    }
+    const userId = await getAuthUserId(ctx);
+    if (userId !== null) {
+      const user = await ctx.db.get(userId);
+      if (user?.email && user.email === order.customerEmail) return order;
+    }
+    throw new Error("Acesso negado a este pedido.");
+  },
 });
 
 /**

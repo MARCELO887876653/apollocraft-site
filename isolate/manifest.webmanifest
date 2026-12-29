@@ -1,7 +1,7 @@
 {
-  "name": "Apollo Craft — Loja Oficial",
-  "short_name": "Apollo Craft",
-  "description": "Loja oficial da Apollo Craft: VIPs, cash e upgrades com entrega automática e pagamento seguro via PIX.",
+  "name": "ApolloCraft Shop — Loja Oficial",
+  "short_name": "ApolloCraft Shop",
+  "description": "Loja oficial da ApolloCraft Shop: VIPs, cash e upgrades com entrega automática e pagamento seguro via PIX.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1017",

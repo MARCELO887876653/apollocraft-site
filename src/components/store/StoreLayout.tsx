@@ -57,7 +57,7 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   const navItems = (menu ?? []).filter(Boolean);
-  const storeName = store?.name ?? "Apollo Craft";
+  const storeName = store?.name ?? "ApolloCraft Shop";
 
   // Quem vê o quê (regra em @/lib/maintenance, com testes).
   const clientPreview = isClientPreview(location.search);
