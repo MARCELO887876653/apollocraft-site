@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import {
-  ShoppingBag, ShieldCheck, List, ArrowRight, Send, Headphones, Swords,
+  ShoppingBag, ShieldCheck, List, ArrowRight, Send, Headphones, Swords, Package,
   Terminal, Copy, Trophy, Crown, User, Wallet, Star, HelpCircle, Zap,
   CreditCard, LifeBuoy,
 } from "lucide-react";
@@ -246,7 +246,7 @@ function Categories({ categories }: { categories?: Category[] }) {
                       className="flex h-full w-full items-center justify-center text-3xl"
                       style={{ backgroundColor: c.color ? `${c.color}22` : undefined }}
                     >
-                      {c.icon ?? "📦"}
+                      {c.icon ?? <Package className="size-7 text-primary" />}
                     </div>
                   )}
                 </div>

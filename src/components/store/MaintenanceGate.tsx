@@ -141,19 +141,19 @@ export function MaintenanceGate({
                 <p className="text-sm text-muted-foreground">
                   Deixe seu e-mail abaixo e avisamos você no instante em que a loja reabrir.
                 </p>
-                <div className="flex flex-col gap-2.5 sm:flex-row">
+                <div className="flex flex-col gap-3 sm:flex-row">
                   <Input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="seu@email.com"
-                    className="h-12 flex-1 rounded-2xl border-border bg-muted/40 px-5 text-base placeholder:text-muted-foreground"
+                    className="h-12 w-full rounded-2xl border-border bg-muted/40 px-5 text-base placeholder:text-muted-foreground sm:flex-1"
                   />
                   <Button
                     type="submit"
                     disabled={sending || email.trim().length === 0}
-                    className="h-12 rounded-2xl bg-white px-6 text-base font-bold text-zinc-950 hover:bg-zinc-200"
+                    className="h-12 w-full shrink-0 rounded-2xl bg-white px-6 text-base font-bold text-zinc-950 hover:bg-zinc-200 sm:w-auto"
                   >
                     {sending ? (
                       <><Loader2 className="mr-2 size-4 animate-spin" /> Salvando...</>

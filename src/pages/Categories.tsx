@@ -73,7 +73,7 @@ export default function CategoriesPage() {
                         className="flex h-full w-full items-center justify-center text-3xl"
                         style={{ backgroundColor: c.color ? `${c.color}22` : undefined }}
                       >
-                        {c.icon ?? "📦"}
+                        {c.icon ?? <Package className="size-7 text-primary" />}
                       </div>
                     )}
                   </div>
