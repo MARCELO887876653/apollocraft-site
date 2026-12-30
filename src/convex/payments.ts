@@ -263,7 +263,8 @@ export const handleWebhook = action({
 
     // valida assinatura HMAC do MP quando o secret está configurado
     const config = await getGatewayConfig(ctx);
-    if (config.webhookSecret && signatureHeader) {
+    if (config.webhookSecret) {
+      if (!signatureHeader) return { ok: false as const, code: 401 };
       const parts = Object.fromEntries(
         signatureHeader.split(",").map((p: string) => p.trim().split("=")),
       );
@@ -272,7 +273,10 @@ export const handleWebhook = action({
         .createHmac("sha256", config.webhookSecret)
         .update(manifest)
         .digest("hex");
-      if (hmac !== parts.v1) {
+      const got = String(parts.v1 ?? "");
+      const left = Buffer.from(hmac);
+      const right = Buffer.from(got);
+      if (left.length !== right.length || !crypto.timingSafeEqual(left, right)) {
         return { ok: false as const, code: 401 };
       }
     }
@@ -285,9 +289,12 @@ export const handleWebhook = action({
     });
     if (!res.ok) return { ok: true as const, code: 200 }; // 200 evita loop de retry do MP
     const data = await res.json();
+    const amountApproved =
+      typeof data.transaction_amount === "number" ? Math.round(data.transaction_amount * 100) : undefined;
     await ctx.runMutation(dataApi().applyGatewayStatus, {
       gatewayPaymentId: String(data.id),
       mpStatus: mapMpStatus(data.status),
+      amountApproved,
     });
     return { ok: true as const, code: 200 };
   },
