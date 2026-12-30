@@ -1,4 +1,5 @@
 import { query, mutation } from "./_generated/server";
+import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import { requireAdmin, logAudit } from "./lib/admin";
 import { applyProductUpdate, createProductRecord } from "./lib/catalog";
@@ -7,9 +8,10 @@ import { deliveryV1Validator } from "./lib/apiSchema";
 import { assertDeliveryV1Valid } from "./lib/deliveryRecipe";
 import {
   readActiveProducts,
+  readActiveProductsPaginated,
+  readHomeSectionProducts,
   readProductBySlug,
   readRelatedProducts,
-  withCategoryNames,
 } from "./lib/storefrontData";
 
 // ─── Público ───
@@ -49,75 +51,33 @@ export const search = query({
 
 export const listFeatured = query({
   args: { limit: v.optional(v.number()) },
-  handler: async (ctx, { limit }) => {
-    const all = await ctx.db
-      .query("products")
-      .withIndex("by_active_order", (q) => q.eq("active", true))
-      .collect();
-    return withCategoryNames(
-      ctx,
-      all
-        .filter((p) => !p.hidden && p.featured)
-        .sort((a, b) => a.order - b.order)
-        .slice(0, limit ?? 8),
-    );
-  },
+  handler: async (ctx, { limit }) => await readHomeSectionProducts(ctx, "featured", limit ?? 8),
 });
 
 export const listPopular = query({
   args: { limit: v.optional(v.number()) },
-  handler: async (ctx, { limit }) => {
-    const all = await ctx.db
-      .query("products")
-      .withIndex("by_active_order", (q) => q.eq("active", true))
-      .collect();
-    return withCategoryNames(
-      ctx,
-      all
-        .filter((p) => !p.hidden && p.popular)
-        .sort((a, b) => b.salesCount - a.salesCount)
-        .slice(0, limit ?? 8),
-    );
-  },
+  handler: async (ctx, { limit }) => await readHomeSectionProducts(ctx, "popular", limit ?? 8),
 });
 
 export const listPromo = query({
   args: { limit: v.optional(v.number()) },
-  handler: async (ctx, { limit }) => {
-    const all = await ctx.db
-      .query("products")
-      .withIndex("by_active_order", (q) => q.eq("active", true))
-      .collect();
-    return withCategoryNames(
-      ctx,
-      all
-        .filter(
-          (p) =>
-            !p.hidden &&
-            p.compareAtPriceCents !== undefined &&
-            p.compareAtPriceCents > p.priceCents,
-        )
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, limit ?? 8),
-    );
-  },
+  handler: async (ctx, { limit }) => await readHomeSectionProducts(ctx, "promo", limit ?? 8),
 });
 
 export const listNewest = query({
   args: { limit: v.optional(v.number()) },
-  handler: async (ctx, { limit }) => {
-    const all = await ctx.db
-      .query("products")
-      .withIndex("by_active_order", (q) => q.eq("active", true))
-      .collect();
-    return withCategoryNames(
-      ctx,
-      all
-        .filter((p) => !p.hidden)
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, limit ?? 8),
-    );
+  handler: async (ctx, { limit }) => await readHomeSectionProducts(ctx, "newest", limit ?? 8),
+});
+
+/** Catálogo ativo paginado por cursor, com cartões compactos. */
+export const listActivePaginated = query({
+  args: {
+    paginationOpts: paginationOptsValidator,
+    categoryId: v.optional(v.id("categories")),
+    sort: v.optional(v.union(v.literal("relevance"), v.literal("newest"))),
   },
+  handler: async (ctx, { paginationOpts, categoryId, sort }) =>
+    await readActiveProductsPaginated(ctx, { paginationOpts, categoryId, sort }),
 });
 
 export const getBySlug = query({

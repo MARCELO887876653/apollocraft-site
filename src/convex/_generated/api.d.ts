@@ -57,6 +57,7 @@ import type * as lib_webhookDispatch from "../lib/webhookDispatch.js";
 import type * as logs from "../logs.js";
 import type * as maintenance from "../maintenance.js";
 import type * as maintenanceEmails from "../maintenanceEmails.js";
+import type * as mediaMigration from "../mediaMigration.js";
 import type * as opsHealth from "../opsHealth.js";
 import type * as orders from "../orders.js";
 import type * as payments from "../payments.js";
@@ -131,6 +132,7 @@ declare const fullApi: ApiFromModules<{
   logs: typeof logs;
   maintenance: typeof maintenance;
   maintenanceEmails: typeof maintenanceEmails;
+  mediaMigration: typeof mediaMigration;
   opsHealth: typeof opsHealth;
   orders: typeof orders;
   payments: typeof payments;

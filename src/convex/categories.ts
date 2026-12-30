@@ -38,6 +38,17 @@ export const listAll = query({
   },
 });
 
+export const listForProductEditor = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx, "products.manage");
+    const categories = await ctx.db.query("categories").collect();
+    return categories
+      .sort((a, b) => a.order - b.order)
+      .map(({ _id, name }) => ({ _id, name }));
+  },
+});
+
 const categoryInput = v.object({
   name: v.string(),
   description: v.optional(v.string()),

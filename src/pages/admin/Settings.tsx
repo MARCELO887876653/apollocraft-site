@@ -270,7 +270,7 @@ export default function AdminSettings() {
           <CardTitle className="text-base">Bio do link</CardTitle>
           <p className="text-sm text-muted-foreground">
             O card que aparece quando alguém cola o endereço da loja no Discord, WhatsApp ou
-            Telegram — aceita imagem e GIF animado.
+            Telegram. Você também pode colar a URL de um GIF animado.
           </p>
         </CardHeader>
         <CardContent className="grid gap-5 lg:grid-cols-2">
@@ -302,7 +302,7 @@ export default function AdminSettings() {
             </div>
 
             <ImageUpload
-              label="Capa do link (imagem ou GIF)"
+              label="Capa do link"
               aspect="wide"
               value={form.seo.ogImage || undefined}
               onChange={(v) =>
@@ -379,8 +379,7 @@ export default function AdminSettings() {
             </p>
             <LinkPreviewCard meta={previewMeta} />
             <p className="text-xs text-muted-foreground">
-              Capa ideal: 1200×630 (JPG/PNG) ou um GIF curto de até 8 MB. A prévia acima usa o que
-              está no formulário — clique em <strong>Salvar tudo</strong> para gravar.
+              Para a capa, prefira uma imagem de 1200×630. Clique em <strong>Salvar tudo</strong> para publicar as alterações.
             </p>
             {coverSize && (coverSize.width < 600 || coverSize.width / coverSize.height < 1.4) && (
               <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">

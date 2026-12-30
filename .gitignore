@@ -10,3 +10,11 @@ dist
 # Convex generated types (src/convex/_generated) are intentionally committed.
 # Vercel clones the repo and runs `tsc -b`, which needs these files; Convex's own
 # docs recommend committing them ("your code won't typecheck without it").
+
+# Checkpoints e registros locais da migração de mídia
+.media-migration-*.json
+.media-migration-*.json.*.tmp
+.cleanup-*.mjs
+artifacts/
+.r2-prod-candidate/
+.wip-natal/

@@ -128,6 +128,8 @@ const schema = defineSchema(
       .index("by_slug", ["slug"])
       .index("by_external", ["externalId"])
       .index("by_parent_order", ["parentId", "order"])
+      // Vitrine: só categorias ativas, já na ordem do painel (sem ler as inativas).
+      .index("by_active_order", ["active", "order"])
       // Idempotência da API v1 sem varrer a tabela (ver apiV1Catalog).
       .index("by_idempotency", ["idempotencyKey"])
       // Sincronização da API v1 (GET /sync/changes): só o que mudou desde o
@@ -178,6 +180,14 @@ const schema = defineSchema(
       .index("by_external", ["externalId"])
       .index("by_category", ["categoryId"])
       .index("by_active_order", ["active", "order"])
+      // Índices da vitrine: filtram ativo/oculto no próprio índice e já saem
+      // na ordem da seção — a consulta lê só os N produtos que mostra.
+      .index("by_active_hidden_order", ["active", "hidden", "order"])
+      .index("by_active_hidden_created", ["active", "hidden", "createdAt"])
+      .index("by_active_featured_hidden_order", ["active", "featured", "hidden", "order"])
+      .index("by_active_popular_hidden_sales", ["active", "popular", "hidden", "salesCount"])
+      .index("by_category_active_hidden_order", ["categoryId", "active", "hidden", "order"])
+      .index("by_category_active_hidden_created", ["categoryId", "active", "hidden", "createdAt"])
       // Idempotência da API v1 sem varrer a tabela (ver apiV1Catalog).
       .index("by_idempotency", ["idempotencyKey"])
       // Ver comentário em `categories.by_updatedAt`.
@@ -370,7 +380,9 @@ const schema = defineSchema(
       answer: v.string(),
       order: v.number(),
       active: v.boolean(),
-    }).index("by_order", ["order"]),
+    })
+      .index("by_order", ["order"])
+      .index("by_active_order", ["active", "order"]),
 
     banners: defineTable({
       title: v.optional(v.string()),
@@ -490,6 +502,27 @@ const schema = defineSchema(
       // de 2 segundos dava 30/min para 1 chamada. Ver opsHealth:report.
       prevCount: v.optional(v.number()),
       prevWindowStart: v.optional(v.number()),
+    }).index("by_key", ["key"]),
+
+    mediaDeletionLocks: defineTable({
+      key: v.string(),
+      state: v.union(v.literal("uploading"), v.literal("checking"), v.literal("retired")),
+      lease: v.optional(v.string()),
+      scan: v.optional(v.object({
+        tables: v.string(),
+        tableIndex: v.number(),
+        cursor: v.union(v.string(), v.null()),
+        pageSize: v.number(),
+        rowsChecked: v.optional(v.number()),
+        tableRowsChecked: v.optional(v.number()),
+        pagesChecked: v.optional(v.number()),
+      })),
+    }).index("by_key", ["key"]),
+
+    mediaMigrationBatches: defineTable({
+      key: v.string(),
+      status: v.union(v.literal("applied"), v.literal("rolled_back")),
+      results: v.array(v.object({ auditId: v.id("auditLogs"), changed: v.number() })),
     }).index("by_key", ["key"]),
 
     // ─── Avisos de retorno da loja (modo manutenção) ───

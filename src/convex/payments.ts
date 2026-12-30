@@ -223,6 +223,11 @@ function mapMpStatus(status: string | undefined): string {
 export const reconcilePending = internalAction({
   args: {},
   handler: async (ctx: any) => {
+    // Trava por deployment (ex.: desenvolvimento com PAYMENTS_RECONCILE_DISABLED=1):
+    // não lê pedidos, não chama o gateway e não gasta Database I/O.
+    if (process.env.PAYMENTS_RECONCILE_DISABLED === "1") {
+      return { checked: 0, synced: 0, disabled: true };
+    }
     const pending = (await ctx.runQuery(dataApi().internalListPendingPayments, {
       since: Date.now() - 3 * 24 * 60 * 60 * 1000,
       limit: 20,

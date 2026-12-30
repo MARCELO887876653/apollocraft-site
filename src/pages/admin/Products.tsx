@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { publicImageAccept, usePublicImageUpload } from "@/lib/use-public-image-upload";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Loader2, Search, Package, ImagePlus, X, MoreVertical, GripVertical, ChevronDown, Terminal, Plug } from "lucide-react";
@@ -183,7 +184,7 @@ export function formToData(form: any) {
 export default function AdminProducts() {
   const [search, setSearch] = useState("");
   const products = useQuery(api.products.adminList, { search: search || undefined }) as Product[] | undefined;
-  const categories = useQuery(api.categories.listAll) as any[] | undefined;
+  const categories = useQuery(api.categories.listForProductEditor);
   const [editing, setEditing] = useState<string | null>(null); // null = fechado, "new" = novo, id = editar
   const [form, setForm] = useState<any>(emptyForm());
   const [saving, setSaving] = useState(false);
@@ -416,7 +417,7 @@ export default function AdminProducts() {
                   <SelectTrigger><SelectValue placeholder="Sem categoria" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">Sem categoria</SelectItem>
-                    {(categories ?? []).map((c: any) => (
+                    {(categories ?? []).map((c) => (
                       <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
                     ))}
                   </SelectContent>
@@ -960,36 +961,26 @@ function GalleryField({
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
-  const generateUploadUrl = useMutation(api.files.generateUploadUrl);
-  const finalizeUpload = useMutation(api.files.finalizeUpload);
+  const uploadPublicImage = usePublicImageUpload();
 
   const upload = async (files: FileList) => {
     setUploading(true);
     try {
       const uploaded: string[] = [];
       for (const file of Array.from(files)) {
-        if (!file.type.startsWith("image/")) continue;
-        if (file.size > 5 * 1024 * 1024) {
-          toast.error(`"${file.name}" passa de 5 MB e foi ignorada`);
-          continue;
+        try {
+          const { url } = await uploadPublicImage(file);
+          uploaded.push(url);
+        } catch (e) {
+          toast.error(
+            `"${file.name}": ${e instanceof Error ? e.message : "falha no envio"}`,
+          );
         }
-        const postUrl = await generateUploadUrl();
-        const res = await fetch(postUrl, {
-          method: "POST",
-          headers: { "Content-Type": file.type },
-          body: file,
-        });
-        if (!res.ok) throw new Error("Falha no envio da imagem");
-        const { storageId } = (await res.json()) as { storageId: string };
-        const { url } = await finalizeUpload({ storageId: storageId as any });
-        uploaded.push(url);
       }
       if (uploaded.length) {
         onChange([...images.filter(Boolean), ...uploaded]);
         toast.success(`${uploaded.length} foto(s) adicionada(s)`);
       }
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao enviar");
     } finally {
       setUploading(false);
     }
@@ -1001,7 +992,7 @@ function GalleryField({
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept={publicImageAccept}
         multiple
         className="hidden"
         onChange={(e) => {

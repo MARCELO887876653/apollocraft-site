@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { useMutation } from "convex/react";
-import { api } from "@/convex/_generated/api";
+import { publicImageAccept, usePublicImageUpload } from "@/lib/use-public-image-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +20,7 @@ type Props = {
 
 /**
  * Campo de imagem que permite escolher uma foto do celular/computador
- * (além de colar uma URL). O arquivo vai direto para o storage do Convex.
+ * (além de colar uma URL). O fluxo de upload seleciona o destino pela origem do painel.
  */
 export function ImageUpload({
   label,
@@ -34,33 +33,14 @@ export function ImageUpload({
   const [uploading, setUploading] = useState(false);
   const [showUrl, setShowUrl] = useState(false);
 
-  const generateUploadUrl = useMutation(api.files.generateUploadUrl);
-  const finalizeUpload = useMutation(api.files.finalizeUpload);
+  const uploadPublicImage = usePublicImageUpload();
 
   const upload = async (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      toast.error("Selecione um arquivo de imagem (JPG, PNG, WEBP, GIF…)");
-      return;
-    }
-    // GIFs animados costumam passar de 5 MB; damos um pouco mais de espaço.
-    const limit = file.type === "image/gif" ? 8 : 5;
-    if (file.size > limit * 1024 * 1024) {
-      toast.error(`Arquivo muito grande (máx. ${limit} MB)`);
-      return;
-    }
     setUploading(true);
     try {
-      const postUrl = await generateUploadUrl();
-      const res = await fetch(postUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
-      if (!res.ok) throw new Error("Falha no envio da imagem");
-      const { storageId } = (await res.json()) as { storageId: string };
-      const { url } = await finalizeUpload({ storageId: storageId as any });
+      const { url, contentType } = await uploadPublicImage(file);
       onChange(url);
-      onFileType?.(file.type || "");
+      onFileType?.(contentType);
       toast.success("Imagem enviada!");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao enviar imagem");
@@ -106,7 +86,7 @@ export function ImageUpload({
           <input
             ref={inputRef}
             type="file"
-            accept="image/*,.gif"
+            accept={publicImageAccept}
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
@@ -123,7 +103,7 @@ export function ImageUpload({
             onClick={() => inputRef.current?.click()}
           >
             {uploading ? <Loader2 className="mr-2 size-4 animate-spin" /> : <ImagePlus className="mr-2 size-4" />}
-            {uploading ? "Enviando…" : "Escolher imagem ou GIF"}
+            {uploading ? "Enviando…" : "Escolher imagem"}
           </Button>
           <button
             type="button"

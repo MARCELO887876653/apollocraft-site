@@ -15,12 +15,21 @@ const crons = cronJobs();
 // chamada ao gateway por pedido pendente, e é apenas uma REDE DE SEGURANÇA —
 // o webhook confirma em segundos e a página do pedido continua assinando o
 // banco (o cliente vê a confirmação chegar sozinha).
-crons.interval(
-  "reconciliar pagamentos pendentes",
-  { minutes: 15 },
-  internal.payments.reconcilePending,
-  {},
-);
+// Desligável por deployment: com PAYMENTS_RECONCILE_DISABLED=1 nas variáveis
+// de ambiente (ex.: deployment de desenvolvimento), o cron não é agendado e a
+// action também não executa nada. Em produção a variável não existe, então o
+// cron continua ativo a cada 15 minutos.
+const reconcileDisabled =
+  typeof process !== "undefined" && process.env?.PAYMENTS_RECONCILE_DISABLED === "1";
+
+if (!reconcileDisabled) {
+  crons.interval(
+    "reconciliar pagamentos pendentes",
+    { minutes: 15 },
+    internal.payments.reconcilePending,
+    {},
+  );
+}
 
 // A correção única dos totais de compra dos clientes rodou e terminou (o estado
 // `customerTotalsRepair` já tem `doneAt`, com os 3 clientes que precisavam de

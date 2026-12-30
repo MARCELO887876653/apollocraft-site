@@ -115,7 +115,7 @@ export async function logAudit(
   entityId?: string,
   details?: unknown,
 ) {
-  await ctx.db.insert("auditLogs", {
+  return await ctx.db.insert("auditLogs", {
     userId: admin?.userId ?? undefined,
     userName: admin?.name ?? "sistema",
     action,

@@ -1,5 +1,4 @@
 import { query } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import {
   brandRenamePending,
@@ -10,11 +9,12 @@ import {
 } from "./lib/data";
 import { buildShareMeta, shareMetaTags } from "./lib/seo";
 import {
-  readActiveProducts,
+  readActiveProductCards,
   readCategoryBySlug,
+  readHomeSectionProducts,
   readProductBySlug,
   readRelatedProducts,
-  selectHomeProducts,
+  type ProductCardView,
 } from "./lib/storefrontData";
 
 // Tipos do shell derivados dos padrões do projeto: o frontend importa estes
@@ -81,12 +81,16 @@ export const getShell = query({
 /** Seções da home que mostram uma lista de produtos. */
 const PRODUCT_SECTIONS = ["featured", "promo", "popular", "newest"] as const;
 type ProductSectionType = (typeof PRODUCT_SECTIONS)[number];
-/** Produto já com o nome da categoria (mesmo formato de `withCategoryNames`). */
-type ProductCard = Doc<"products"> & { categoryName?: string };
+
+/** Nomes de seção aceitos (o painel grava "new" para Lançamentos). */
+function sectionTypes(type: ProductSectionType): string[] {
+  return type === "newest" ? ["newest", "new"] : [type];
+}
 
 /** Quantidade pedida pela seção (mesma regra do editor do painel: 8 por padrão). */
 function sectionLimit(sections: HomeSectionConfig[], type: ProductSectionType): number {
-  const raw = sections.find((s) => s.type === type)?.config?.count;
+  const names = sectionTypes(type);
+  const raw = sections.find((s) => names.includes(s.type))?.config?.count;
   // Igual ao que a tela fazia antes: `config?.count ?? 8`.
   return typeof raw === "number" && Number.isFinite(raw) ? Math.max(0, Math.trunc(raw)) : 8;
 }
@@ -111,50 +115,41 @@ export const getHome = query({
     const heroBanners = await ctx.db
       .query("banners")
       .withIndex("by_position", (q) => q.eq("position", "hero"))
-      .collect();
+      .filter((q) => q.eq(q.field("active"), true))
+      .take(10);
 
-    const categories = await ctx.db.query("categories").collect();
-    const faqs = await ctx.db.query("faqs").collect();
+    const categories = await ctx.db
+      .query("categories")
+      .withIndex("by_active_order", (q) => q.eq("active", true))
+      .take(200);
+    const faqs = await ctx.db
+      .query("faqs")
+      .withIndex("by_active_order", (q) => q.eq("active", true))
+      .take(100);
 
-    // Produtos das seções visíveis — só do que está ligado na home.
+    // Produtos das seções visíveis — só do que está ligado e com quantidade > 0.
     const enabled = homepage.filter((s) => s.enabled);
-    const wanted = PRODUCT_SECTIONS.filter((type) => enabled.some((s) => s.type === type));
-    const products: Partial<Record<ProductSectionType, ProductCard[]>> = {};
-
-    if (wanted.length > 0) {
-      const all = await ctx.db
-        .query("products")
-        .withIndex("by_active_order", (q) => q.eq("active", true))
-        .collect();
-      // Nome da categoria vem da lista que já lemos acima: nada de varredura extra.
-      const nameById = new Map(categories.map((c) => [c._id, c.name]));
-      const withNames = (list: typeof all): ProductCard[] =>
-        list.map((p) => ({
-          ...p,
-          categoryName: p.categoryId ? nameById.get(p.categoryId) : undefined,
-        }));
-
-      for (const type of wanted) {
-        products[type] = withNames(selectHomeProducts(all, type, sectionLimit(enabled, type)));
-      }
+    const wanted = PRODUCT_SECTIONS.filter(
+      (type) => enabled.some((s) => sectionTypes(type).includes(s.type)) && sectionLimit(enabled, type) > 0,
+    );
+    const products: Partial<Record<ProductSectionType, ProductCardView[]>> = {};
+    for (const type of wanted) {
+      products[type] = await readHomeSectionProducts(ctx, type, sectionLimit(enabled, type));
     }
 
-    // Top 3 compradores: índice por total gasto (maior → menor), sem varrer
-    // todos os clientes.
+    // Top compradores: índice por total gasto (maior → menor), limitado.
     const top = await ctx.db
       .query("customers")
       .withIndex("by_spent")
       .order("desc")
-      .take(25);
+      .take(5);
 
     return {
       homepage,
       products,
-      banners: heroBanners.filter((b) => b.active),
-      categories: categories
-        .filter((c) => c.active)
-        .sort((a, b) => a.order - b.order),
-      faqs: faqs.filter((f) => f.active).sort((a, b) => a.order - b.order),
+      banners: heroBanners,
+      categories,
+      faqs,
       topBuyers: top
         .filter((c) => c.ordersCount > 0 && c.totalSpentCents > 0)
         .sort((a, b) => b.totalSpentCents - a.totalSpentCents)
@@ -186,14 +181,17 @@ export const getCategoryPage = query({
       return { category: null, subs: [], selectedSlug: slug, products: [] };
     }
 
-    const subs = (await ctx.db.query("categories").collect())
-      .filter((c) => c.active && c.parentId === category._id)
-      .sort((a, b) => a.order - b.order);
+    const subs = await ctx.db
+      .query("categories")
+      .withIndex("by_parent_order", (q) => q.eq("parentId", category._id))
+      .filter((q) => q.eq(q.field("active"), true))
+      .take(50);
+    subs.sort((a, b) => a.order - b.order);
 
     // A subcategoria pedida só vale se for filha desta categoria.
     const selected = (subSlug ? subs.find((s) => s.slug === subSlug) : undefined) ?? category;
 
-    const products = await readActiveProducts(ctx, {
+    const products = await readActiveProductCards(ctx, {
       categoryId: selected._id,
       sort: "relevance",
       limit: 60,
