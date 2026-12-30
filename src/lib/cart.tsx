@@ -24,10 +24,11 @@ export interface CartItem {
 interface CartContextValue {
   items: CartItem[];
   coupon: string | null;
+  couponDiscountCents?: number;
   add: (item: CartItem) => void;
   remove: (productId: string, variantId?: string) => void;
   setQuantity: (productId: string, variantId: string | undefined, quantity: number) => void;
-  setCoupon: (code: string | null) => void;
+  setCoupon: (code: string | null, discountCents?: number, expectedItems?: CartItem[]) => void;
   clear: () => void;
   subtotalCents: number;
   totalCount: number;
@@ -41,6 +42,7 @@ const LEGACY_STORAGE_KEY = "nexastore-cart";
 interface Stored {
   items: CartItem[];
   coupon: string | null;
+  couponDiscountCents?: number;
 }
 
 function load(): Stored {
@@ -58,6 +60,10 @@ function load(): Stored {
         ),
       })),
       coupon: parsed.coupon ?? null,
+      couponDiscountCents: typeof parsed.couponDiscountCents === "number" &&
+        Number.isSafeInteger(parsed.couponDiscountCents) && parsed.couponDiscountCents >= 0
+        ? parsed.couponDiscountCents
+        : undefined,
     };
   } catch {
     return { items: [], coupon: null };
@@ -88,11 +94,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
           ...items[idx],
           quantity: Math.max(1, Math.min(items[idx].quantity + Math.max(1, item.quantity), max)),
         };
-        return { ...s, items };
+        return { ...s, items, couponDiscountCents: undefined };
       }
       const maxNew = item.maxQty && item.maxQty > 0 ? item.maxQty : 99;
       return {
         ...s,
+        couponDiscountCents: undefined,
         items: [...s.items, { ...item, quantity: Math.min(Math.max(1, item.quantity), maxNew) }],
       };
     });
@@ -101,6 +108,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const remove = useCallback((productId: string, variantId?: string) => {
     setState((s) => ({
       ...s,
+      couponDiscountCents: undefined,
       items: s.items.filter((i) => !(i.productId === productId && i.variantId === variantId)),
     }));
   }, []);
@@ -109,6 +117,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     (productId: string, variantId: string | undefined, quantity: number) => {
       setState((s) => ({
         ...s,
+        couponDiscountCents: undefined,
         items: s.items
           .map((i) => (i.productId === productId && i.variantId === variantId ? { ...i, quantity } : i))
           .filter((i) => i.quantity > 0),
@@ -117,7 +126,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const setCoupon = useCallback((coupon: string | null) => setState((s) => ({ ...s, coupon })), []);
+  const setCoupon = useCallback((coupon: string | null, couponDiscountCents?: number, expectedItems?: CartItem[]) => {
+    setState((s) => expectedItems && s.items !== expectedItems
+      ? s
+      : { ...s, coupon, couponDiscountCents: coupon ? couponDiscountCents : undefined });
+  }, []);
   const clear = useCallback(() => setState({ items: [], coupon: null }), []);
 
   const subtotalCents = useMemo(
@@ -127,7 +140,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const totalCount = useMemo(() => state.items.reduce((sum, i) => sum + i.quantity, 0), [state.items]);
 
   const value = useMemo(
-    () => ({ items: state.items, coupon: state.coupon, add, remove, setQuantity, setCoupon, clear, subtotalCents, totalCount }),
+    () => ({ items: state.items, coupon: state.coupon, couponDiscountCents: state.couponDiscountCents, add, remove, setQuantity, setCoupon, clear, subtotalCents, totalCount }),
     [state, add, remove, setQuantity, setCoupon, clear, subtotalCents, totalCount],
   );
 

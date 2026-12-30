@@ -1,72 +1,19 @@
-import { useState } from "react";
-import { useConvex } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useNavigate } from "react-router";
-import { api } from "@/convex/_generated/api";
+import { CouponField } from "@/components/store/CouponField";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { useCart } from "@/lib/cart";
 import { formatBRL } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { toast } from "sonner";
-import { ChevronRight, ShoppingBag, Plus, Minus, X, Ticket, Lock } from "lucide-react";
-
-type CouponResult =
-  | { ok: true; code: string; discount: number }
-  | { ok: false; error: string }
-  | undefined;
+import { ChevronRight, ShoppingBag, Plus, Minus, X, Lock } from "lucide-react";
 
 export default function CartPage() {
   const cart = useCart();
-  const convex = useConvex();
   const navigate = useNavigate();
-  const [code, setCode] = useState("");
-  const [checking, setChecking] = useState(false);
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
-
-  const applyCoupon = async () => {
-    const typed = code.trim();
-    if (typed.length < 3 || cart.items.length === 0) return;
-    setChecking(true);
-    setCouponError(null);
-    try {
-      const couponResult = (await convex.query(api.coupons.validate, {
-        code: typed,
-        items: cart.items.map((i) => ({
-          productId: i.productId as any,
-          variantId: i.variantId as any,
-          quantity: i.quantity,
-        })),
-        email: undefined,
-      })) as CouponResult;
-      if (!couponResult) return;
-      if (couponResult.ok) {
-        setApplied({ code: couponResult.code, discount: couponResult.discount });
-        cart.setCoupon(couponResult.code);
-        toast.success(`Cupom ${couponResult.code} aplicado!`);
-      } else {
-        setApplied(null);
-        cart.setCoupon(null);
-        setCouponError(couponResult.error);
-        toast.error(couponResult.error);
-      }
-    } finally {
-      setChecking(false);
-    }
-  };
-
   const subtotal = cart.subtotalCents;
-  const discount = applied?.discount ?? 0;
-  const total = Math.max(0, subtotal - discount);
-
-  const removeCoupon = () => {
-    setApplied(null);
-    setCode("");
-    setCouponError(null);
-    cart.setCoupon(null);
-  };
+  const discount = Math.min(subtotal, cart.couponDiscountCents ?? 0);
+  const total = subtotal - discount;
 
   if (cart.items.length === 0) {
     return (
@@ -172,29 +119,7 @@ export default function CartPage() {
 
           {/* Cupom + Resumo + Pagar */}
           <section className="rounded-3xl border bg-card p-5 sm:p-6">
-            <div className="flex flex-col gap-2.5 sm:flex-row">
-              <Input
-                placeholder="Digite seu cupom de desconto"
-                value={code}
-                onChange={(e) => {
-                  setCode(e.target.value.toUpperCase());
-                  setApplied(null);
-                  setCouponError(null);
-                }}
-                className="h-12 flex-1 rounded-2xl bg-muted/40 px-5 text-base placeholder:text-muted-foreground"
-              />
-              <Button
-                variant="outline"
-                onClick={applied ? removeCoupon : () => void applyCoupon()}
-                disabled={checking || (!applied && code.trim().length < 3)}
-                className="h-12 rounded-2xl border-border bg-card px-6 text-base font-bold"
-              >
-                <Ticket className="mr-2 size-4.5" /> {applied ? "Remover" : checking ? "Conferindo" : "Aplicar"}
-              </Button>
-            </div>
-            {couponError && (
-              <p className="mt-2 text-xs text-red-500">{couponError}</p>
-            )}
+            <CouponField />
 
             <Separator className="my-5" />
 

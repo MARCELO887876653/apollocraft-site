@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
 import { useStoreShell } from "@/lib/storefront";
+import { CouponField } from "@/components/store/CouponField";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/hooks/use-auth";
@@ -14,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-import { Loader2, ShoppingBag, ChevronRight, Lock, Zap, Plus, Minus, X, Ticket } from "lucide-react";
+import { Loader2, ShoppingBag, ChevronRight, Lock, Zap, Plus, Minus, X } from "lucide-react";
 
 type Store = { name: string; checkoutFields: Array<{ key: string; label: string; enabled: boolean; required: boolean }> };
 
@@ -65,6 +66,8 @@ export default function CheckoutPage() {
   const orderEmail = accountEmail || typedEmail;
   const hasOrderEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(orderEmail);
 
+  const discount = Math.min(cart.subtotalCents, cart.couponDiscountCents ?? 0);
+  const total = cart.subtotalCents - discount;
   const set = (key: string, v: string) => setValues((s) => ({ ...s, [key]: v }));
 
   const submit = async () => {
@@ -255,7 +258,7 @@ export default function CheckoutPage() {
             {submitting ? (
               <><Loader2 className="mr-2 size-5 animate-spin" /> Processando...</>
             ) : (
-              <>Pagar {formatBRL(cart.subtotalCents)}</>
+              <>Pagar {formatBRL(total)}</>
             )}
           </Button>
         </motion.div>
@@ -340,25 +343,7 @@ export default function CheckoutPage() {
 
             <Separator className="my-4" />
 
-            {/* Cupom */}
-            <div className="flex flex-col gap-2.5 sm:flex-row">
-              <Input
-                placeholder="Digite seu cupom de desconto"
-                value={cart.coupon ?? ""}
-                readOnly
-                className="h-12 flex-1 rounded-2xl bg-muted/40 px-5 text-base"
-              />
-              <Button
-                variant="outline"
-                className="h-12 rounded-2xl border-border bg-card px-6 text-base font-bold"
-                onClick={() => {
-                  cart.setCoupon(null);
-                  toast.info("Cupom removido.");
-                }}
-              >
-                <Ticket className="mr-2 size-4.5" /> {cart.coupon ? "Remover" : "Cupom"}
-              </Button>
-            </div>
+            <CouponField email={hasOrderEmail ? orderEmail : undefined} />
 
             <Separator className="my-4" />
 
@@ -369,12 +354,12 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between py-0.5">
                 <span className="text-muted-foreground">Descontos</span>
-                <span>{cart.coupon ? `Cupom ${cart.coupon}` : "R$ 0,00"}</span>
+                <span>{discount > 0 ? `−${formatBRL(discount)}` : formatBRL(0)}</span>
               </div>
               <Separator className="my-3" />
               <div className="flex justify-between text-base font-bold">
                 <span>Total</span>
-                <span>{formatBRL(cart.subtotalCents)}</span>
+                <span>{formatBRL(total)}</span>
               </div>
             </div>
 
