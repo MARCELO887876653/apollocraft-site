@@ -175,12 +175,13 @@ export const applyGatewayStatus = internalMutation({
     mpStatus: v.string(),
     amountApproved: v.optional(v.number()),
   },
-  handler: async (ctx, { gatewayPaymentId, mpStatus }) => {
+  handler: async (ctx, { gatewayPaymentId, mpStatus, amountApproved }) => {
     const order = await ctx.db
       .query("orders")
       .withIndex("by_gatewayPaymentId", (q) => q.eq("gatewayPaymentId", gatewayPaymentId))
       .first();
     if (!order) return;
+    if (amountApproved !== undefined && amountApproved !== order.totalCents) return;
     await transitionOrder(ctx, order, mpStatus);
   },
 });

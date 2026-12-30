@@ -119,6 +119,8 @@ export const validate = query({
     // calcula subtotal elegível (aplicando restrições de produto/categoria)
     let subtotal = 0;
     for (const item of items) {
+      if (!Number.isInteger(item.quantity) || item.quantity < 1)
+        return { ok: false as const, error: "Quantidade inválida" };
       const product = await ctx.db.get(item.productId);
       if (!product || !product.active || product.hidden) continue;
       if (coupon.excludedProductIds?.includes(item.productId)) continue;

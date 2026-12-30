@@ -1,7 +1,11 @@
+import { useEffect } from "react";
+import { useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useNavigate } from "react-router";
+import { api } from "@/convex/_generated/api";
 import { CouponField } from "@/components/store/CouponField";
 import { StoreLayout } from "@/components/store/StoreLayout";
+import { EmptyState } from "@/components/store/EmptyState";
 import { useCart } from "@/lib/cart";
 import { formatBRL } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -10,6 +14,16 @@ import { ChevronRight, ShoppingBag, Plus, Minus, X, Lock } from "lucide-react";
 
 export default function CartPage() {
   const cart = useCart();
+  const missingSlug = cart.items.some((item) => !item.slug);
+  const catalog = useQuery(api.products.listActive, missingSlug ? { limit: 500 } : "skip") as
+    | Array<{ _id: string; slug: string }>
+    | undefined;
+  useEffect(() => {
+    if (!catalog?.length || !missingSlug) return;
+    const byId: Record<string, string> = {};
+    for (const product of catalog) byId[product._id] = product.slug;
+    cart.fillSlugs(byId);
+  }, [catalog, missingSlug, cart]);
   const navigate = useNavigate();
   const subtotal = cart.subtotalCents;
   const discount = Math.min(subtotal, cart.couponDiscountCents ?? 0);
@@ -18,17 +32,13 @@ export default function CartPage() {
   if (cart.items.length === 0) {
     return (
       <StoreLayout>
-        <div className="mx-auto w-full max-w-3xl px-4 py-24 text-center">
-          <ShoppingBag className="mx-auto size-12 text-muted-foreground" />
-          <h1 className="mt-4 text-2xl font-bold">Seu carrinho está vazio</h1>
-          <p className="mt-2 text-muted-foreground">Explore o catálogo e adicione produtos.</p>
-          <Button
-            className="mt-6 rounded-xl bg-white font-bold text-zinc-950 hover:bg-zinc-200"
-            onClick={() => navigate("/loja")}
-          >
-            Ver catálogo
-          </Button>
-        </div>
+        <EmptyState
+          icon={ShoppingBag}
+          title="Seu carrinho está vazio"
+          text="Explore o catálogo e adicione um produto. O pagamento continua no checkout."
+          actionLabel="Ver catálogo"
+          actionTo="/categorias"
+        />
       </StoreLayout>
     );
   }
@@ -151,7 +161,7 @@ export default function CartPage() {
               </Button>
             </motion.div>
             <button
-              onClick={() => navigate("/loja")}
+              onClick={() => navigate("/categorias")}
               className="mt-3 w-full text-center text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               Continuar comprando

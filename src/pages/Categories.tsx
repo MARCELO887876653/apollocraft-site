@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
 import { List, ArrowRight, Package } from "lucide-react";
+import { EmptyState } from "@/components/store/EmptyState";
 import { StoreLayout } from "@/components/store/StoreLayout";
 
 type Category = {
@@ -42,10 +43,12 @@ export default function CategoriesPage() {
             ))}
           </div>
         ) : categories.length === 0 ? (
-          <div className="mt-10 flex flex-col items-center gap-3 rounded-2xl border border-dashed p-16 text-center text-muted-foreground">
-            <Package className="size-10 opacity-40" />
-            Nenhuma categoria cadastrada ainda.
-          </div>
+          <EmptyState
+            icon={Package}
+            title="Nenhuma categoria ainda"
+            text="Assim que uma categoria for publicada, ela aparece aqui."
+            titleAs="p"
+          />
         ) : (
           <motion.div
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07 } } }}
@@ -57,7 +60,7 @@ export default function CategoriesPage() {
               <motion.div key={c._id} variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.45 } } }} whileHover={{ y: -4 }}>
                 <Link
                   to={`/categoria/${c.slug}`}
-                  className="group flex h-full items-center gap-4 rounded-2xl border bg-card p-4 transition-all duration-300 hover:border-sky-500/40 hover:shadow-[0_0_28px_-8px_rgb(56_189_248/0.4)]"
+                  className="group flex h-full items-center gap-4 rounded-2xl border bg-card p-4 transition-[border-color,box-shadow] duration-200 ease-out hover:border-sky-500/40 hover:shadow-[0_0_28px_-8px_rgb(56_189_248/0.4)]"
                 >
                   <div
                     className="relative size-20 shrink-0 overflow-hidden rounded-xl transition-transform duration-300 group-hover:scale-105"
@@ -70,7 +73,7 @@ export default function CategoriesPage() {
                         className="flex h-full w-full items-center justify-center text-3xl"
                         style={{ backgroundColor: c.color ? `${c.color}22` : undefined }}
                       >
-                        {c.icon ?? "📦"}
+                        {c.icon ?? <Package className="size-7 text-primary" />}
                       </div>
                     )}
                   </div>

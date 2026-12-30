@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import {
-  ShoppingBag, ShieldCheck, List, ArrowRight, Send, Headphones, Swords,
+  ShoppingBag, ShieldCheck, List, ArrowRight, Send, Headphones, Swords, Package,
   Terminal, Copy, Trophy, Crown, User, Wallet, Star, HelpCircle, Zap,
   CreditCard, LifeBuoy,
 } from "lucide-react";
@@ -26,8 +26,8 @@ type Category = { _id: string; name: string; slug: string; icon?: string; color?
 type Buyer = { _id: string; name: string; totalSpentCents: number };
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.21, 0.47, 0.32, 0.98] as const } },
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.21, 0.47, 0.32, 0.98] as const } },
 };
 
 const stagger = {
@@ -62,7 +62,7 @@ function SectionHeader({ title, moreHref }: { title?: string; moreHref?: string 
 function Grid({ products }: { products: Product[] | undefined }) {
   if (!products?.length) return null;
   return (
-    <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }} className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
       {products.map((p, i) => (
         <ProductCard key={p._id} product={p} index={i} />
       ))}
@@ -194,18 +194,18 @@ function Benefits() {
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "-60px" }}
-        className="mx-auto w-full max-w-2xl space-y-4 px-4 py-12"
+        className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-12 md:grid-cols-3"
       >
         {items.map((item) => (
           <motion.div
             key={item.title}
             variants={fadeUp}
-            className="flex flex-col items-center rounded-3xl border bg-card p-8 text-center"
+            className="flex flex-col items-center rounded-3xl border bg-card p-6 text-center"
           >
-            <span className="flex size-16 items-center justify-center rounded-2xl bg-muted">
-              <item.icon className="size-7" strokeWidth={2.2} />
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-muted">
+              <item.icon className="size-6" strokeWidth={2.2} />
             </span>
-            <h3 className="mt-5 text-2xl font-extrabold tracking-tight">{item.title}</h3>
+            <h3 className="mt-4 text-lg font-extrabold tracking-tight">{item.title}</h3>
             <p className="mt-2 text-sm text-muted-foreground sm:text-base">{item.text}</p>
           </motion.div>
         ))}
@@ -233,7 +233,7 @@ function Categories({ categories }: { categories?: Category[] }) {
             <motion.div key={c._id} variants={fadeUp} whileHover={{ y: -4 }}>
               <Link
                 to={`/categoria/${c.slug}`}
-                className="group flex items-center gap-4 rounded-3xl border bg-card p-4 transition-all duration-300 hover:border-sky-500/40 hover:shadow-[0_0_28px_-8px_rgb(56_189_248/0.45)]"
+                className="group flex items-center gap-4 rounded-3xl border bg-card p-4 transition-[border-color,box-shadow] duration-200 ease-out hover:border-sky-500/40 hover:shadow-[0_0_28px_-8px_rgb(56_189_248/0.45)]"
               >
                 <div
                   className="relative size-28 shrink-0 overflow-hidden rounded-2xl transition-transform duration-300 group-hover:scale-105"
@@ -246,7 +246,7 @@ function Categories({ categories }: { categories?: Category[] }) {
                       className="flex h-full w-full items-center justify-center text-3xl"
                       style={{ backgroundColor: c.color ? `${c.color}22` : undefined }}
                     >
-                      {c.icon ?? "📦"}
+                      {c.icon ?? <Package className="size-7 text-primary" />}
                     </div>
                   )}
                 </div>

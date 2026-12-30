@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Package, ShoppingBasket } from "lucide-react";
+import { EmptyState } from "@/components/store/EmptyState";
+import { ProductPosterSkeleton } from "@/components/store/ProductSkeleton";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { formatBRL } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -43,7 +45,7 @@ function CategoryProductCard({ product, index }: { product: Product; index: numb
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.3) }}
-      className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_0_30px_-6px_rgb(56_189_248/0.4)]"
+      className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_0_30px_-6px_rgb(56_189_248/0.4)]"
     >
       <Link
         to={`/produto/${product.slug}`}
@@ -86,12 +88,12 @@ function CategoryProductCard({ product, index }: { product: Product; index: numb
               <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-1.5 py-0.5 text-xs font-bold text-foreground">
                 <TrendingDownIcon /> -{discount}%
               </span>
-              <span className="ml-auto flex size-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-500">
+              <span className="ml-auto flex size-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
                 <GemIcon />
               </span>
             </>
           ) : (
-            <span className="ml-auto flex size-8 items-center justify-center rounded-lg bg-teal-500/15 text-teal-400">
+            <span className="ml-auto flex size-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
               <GemIcon />
             </span>
           )}
@@ -226,16 +228,14 @@ export default function CategoryPage() {
 
             {/* Produtos */}
             {products === undefined ? (
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-muted/60" />
-                ))}
-              </div>
+              <ProductPosterSkeleton />
             ) : products.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed p-16 text-center text-muted-foreground">
-                <Package className="size-10 opacity-40" />
-                Nenhum produto nesta categoria ainda.
-              </div>
+              <EmptyState
+                icon={Package}
+                title="Nenhum produto nesta categoria"
+                text="Quando entrar item aqui, ele aparece neste formato."
+                titleAs="p"
+              />
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                 {products.map((p, i) => (

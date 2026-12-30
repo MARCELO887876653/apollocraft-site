@@ -1,11 +1,12 @@
 import { useMemo, useState, useEffect } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { Link, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
 import { useStoreShell } from "@/lib/storefront";
 import { CouponField } from "@/components/store/CouponField";
 import { StoreLayout } from "@/components/store/StoreLayout";
+import { EmptyState } from "@/components/store/EmptyState";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/hooks/use-auth";
 import { formatBRL } from "@/lib/format";
@@ -21,6 +22,16 @@ type Store = { name: string; checkoutFields: Array<{ key: string; label: string;
 
 export default function CheckoutPage() {
   const cart = useCart();
+  const missingSlug = cart.items.some((item) => !item.slug);
+  const catalog = useQuery(api.products.listActive, missingSlug ? { limit: 500 } : "skip") as
+    | Array<{ _id: string; slug: string }>
+    | undefined;
+  useEffect(() => {
+    if (!catalog?.length || !missingSlug) return;
+    const byId: Record<string, string> = {};
+    for (const product of catalog) byId[product._id] = product.slug;
+    cart.fillSlugs(byId);
+  }, [catalog, missingSlug, cart]);
   const navigate = useNavigate();
   // Campos do checkout vêm do shell da loja (sem consulta extra).
   const store = useStoreShell()?.store as Store | undefined;
@@ -117,11 +128,13 @@ export default function CheckoutPage() {
   if (cart.items.length === 0) {
     return (
       <StoreLayout>
-        <div className="mx-auto w-full max-w-3xl px-4 py-24 text-center">
-          <ShoppingBag className="mx-auto size-12 text-muted-foreground" />
-          <h1 className="mt-4 text-2xl font-bold">Carrinho vazio</h1>
-          <Button className="mt-6 rounded-xl bg-white font-bold text-zinc-950 hover:bg-zinc-200" onClick={() => navigate("/loja")}>Ver catálogo</Button>
-        </div>
+        <EmptyState
+          icon={ShoppingBag}
+          title="Carrinho vazio"
+          text="Coloque um produto no carrinho para gerar o PIX."
+          actionLabel="Ver catálogo"
+          actionTo="/categorias"
+        />
       </StoreLayout>
     );
   }

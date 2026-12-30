@@ -94,7 +94,8 @@ export const create = mutation({
     const reserved: Array<{ kind: "product" | "variant"; id: any; qty: number; wasUnlimited: boolean; prevStock: number }> = [];
 
     for (const item of items) {
-      if (item.quantity < 1) throw new ConvexError("Quantidade inválida");
+      if (!Number.isInteger(item.quantity) || item.quantity < 1)
+        throw new ConvexError("Quantidade inválida");
       const product = await ctx.db.get(item.productId);
       if (!product || !product.active || product.hidden)
         throw new ConvexError("Produto indisponível");
