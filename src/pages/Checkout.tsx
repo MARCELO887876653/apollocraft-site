@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { Link, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
@@ -21,6 +21,16 @@ type Store = { name: string; checkoutFields: Array<{ key: string; label: string;
 
 export default function CheckoutPage() {
   const cart = useCart();
+  const missingSlug = cart.items.some((item) => !item.slug);
+  const catalog = useQuery(api.products.listActive, missingSlug ? { limit: 500 } : "skip") as
+    | Array<{ _id: string; slug: string }>
+    | undefined;
+  useEffect(() => {
+    if (!catalog?.length || !missingSlug) return;
+    const byId: Record<string, string> = {};
+    for (const product of catalog) byId[product._id] = product.slug;
+    cart.fillSlugs(byId);
+  }, [catalog, missingSlug, cart]);
   const navigate = useNavigate();
   // Campos do checkout vêm do shell da loja (sem consulta extra).
   const store = useStoreShell()?.store as Store | undefined;

@@ -113,6 +113,7 @@ export default function ProductPage() {
     cart.add({
       productId: product._id,
       variantId: selectedVariant?._id,
+      slug: product.slug,
       name: product.name,
       variantName: selectedVariant?.name,
       image: product.image,

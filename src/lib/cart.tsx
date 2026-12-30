@@ -12,6 +12,8 @@ import {
 export interface CartItem {
   productId: string;
   variantId?: string;
+  /** Página do produto. Itens antigos do carrinho podem não ter. */
+  slug?: string;
   name: string;
   variantName?: string;
   image?: string;
@@ -28,6 +30,7 @@ interface CartContextValue {
   remove: (productId: string, variantId?: string) => void;
   setQuantity: (productId: string, variantId: string | undefined, quantity: number) => void;
   setCoupon: (code: string | null) => void;
+  fillSlugs: (byId: Record<string, string>) => void;
   clear: () => void;
   subtotalCents: number;
   totalCount: number;
@@ -86,6 +89,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const max = items[idx].maxQty && items[idx].maxQty > 0 ? items[idx].maxQty : 99;
         items[idx] = {
           ...items[idx],
+          slug: item.slug ?? items[idx].slug,
           quantity: Math.max(1, Math.min(items[idx].quantity + Math.max(1, item.quantity), max)),
         };
         return { ...s, items };
@@ -118,6 +122,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const setCoupon = useCallback((coupon: string | null) => setState((s) => ({ ...s, coupon })), []);
+  const fillSlugs = useCallback((byId: Record<string, string>) => {
+    setState((s) => {
+      let changed = false;
+      const items = s.items.map((item) => {
+        if (item.slug || !byId[item.productId]) return item;
+        changed = true;
+        return { ...item, slug: byId[item.productId] };
+      });
+      return changed ? { ...s, items } : s;
+    });
+  }, []);
   const clear = useCallback(() => setState({ items: [], coupon: null }), []);
 
   const subtotalCents = useMemo(
@@ -127,8 +142,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const totalCount = useMemo(() => state.items.reduce((sum, i) => sum + i.quantity, 0), [state.items]);
 
   const value = useMemo(
-    () => ({ items: state.items, coupon: state.coupon, add, remove, setQuantity, setCoupon, clear, subtotalCents, totalCount }),
-    [state, add, remove, setQuantity, setCoupon, clear, subtotalCents, totalCount],
+    () => ({ items: state.items, coupon: state.coupon, add, remove, setQuantity, setCoupon, fillSlugs, clear, subtotalCents, totalCount }),
+    [state, add, remove, setQuantity, setCoupon, fillSlugs, clear, subtotalCents, totalCount],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

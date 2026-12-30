@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useConvex } from "convex/react";
+import { useEffect, useState } from "react";
+import { useConvex, useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useNavigate } from "react-router";
 import { api } from "@/convex/_generated/api";
@@ -20,6 +20,16 @@ type CouponResult =
 
 export default function CartPage() {
   const cart = useCart();
+  const missingSlug = cart.items.some((item) => !item.slug);
+  const catalog = useQuery(api.products.listActive, missingSlug ? { limit: 500 } : "skip") as
+    | Array<{ _id: string; slug: string }>
+    | undefined;
+  useEffect(() => {
+    if (!catalog?.length || !missingSlug) return;
+    const byId: Record<string, string> = {};
+    for (const product of catalog) byId[product._id] = product.slug;
+    cart.fillSlugs(byId);
+  }, [catalog, missingSlug, cart]);
   const convex = useConvex();
   const navigate = useNavigate();
   const [code, setCode] = useState("");
