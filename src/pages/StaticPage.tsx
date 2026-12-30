@@ -1,5 +1,5 @@
 import { useQuery } from "convex/react";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { api } from "@/convex/_generated/api";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { formatDateOnly } from "@/lib/format";
@@ -177,14 +177,13 @@ function InstitutionalPage({ slug }: { slug: string }) {
 }
 
 export default function StaticPage() {
-  const { "*": wildcard = "", slug } = useParams();
-  const path = slug ?? wildcard;
+  const { slug } = useParams();
+  const { pathname } = useLocation();
 
-  if (path === "blog" || path === "") {
-    return <BlogIndex />;
+  // /blog/:slug caía na página institucional e respondia "não encontrada".
+  if (pathname === "/blog") return <BlogIndex />;
+  if (pathname.startsWith("/blog/")) {
+    return <BlogPost slug={slug || pathname.slice("/blog/".length)} />;
   }
-  if (path.startsWith("blog/")) {
-    return <BlogPost slug={path.slice(5)} />;
-  }
-  return <InstitutionalPage slug={path} />;
+  return <InstitutionalPage slug={slug ?? ""} />;
 }

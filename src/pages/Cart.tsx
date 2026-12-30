@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useConvex } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useNavigate } from "react-router";
 import { api } from "@/convex/_generated/api";
@@ -19,45 +19,52 @@ type CouponResult =
 
 export default function CartPage() {
   const cart = useCart();
+  const convex = useConvex();
   const navigate = useNavigate();
   const [code, setCode] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
   const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
 
-  const couponResult = useQuery(
-    api.coupons.validate,
-    cart.items.length && code.trim().length >= 3
-      ? {
-          code,
-          items: cart.items.map((i) => ({
-            productId: i.productId as any,
-            variantId: i.variantId as any,
-            quantity: i.quantity,
-          })),
-          email: undefined,
-        }
-      : "skip",
-  ) as CouponResult;
+  const applyCoupon = async () => {
+    const typed = code.trim();
+    if (typed.length < 3 || cart.items.length === 0) return;
+    setChecking(true);
+    setCouponError(null);
+    try {
+      const couponResult = (await convex.query(api.coupons.validate, {
+        code: typed,
+        items: cart.items.map((i) => ({
+          productId: i.productId as any,
+          variantId: i.variantId as any,
+          quantity: i.quantity,
+        })),
+        email: undefined,
+      })) as CouponResult;
+      if (!couponResult) return;
+      if (couponResult.ok) {
+        setApplied({ code: couponResult.code, discount: couponResult.discount });
+        cart.setCoupon(couponResult.code);
+        toast.success(`Cupom ${couponResult.code} aplicado!`);
+      } else {
+        setApplied(null);
+        cart.setCoupon(null);
+        setCouponError(couponResult.error);
+        toast.error(couponResult.error);
+      }
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const subtotal = cart.subtotalCents;
   const discount = applied?.discount ?? 0;
   const total = Math.max(0, subtotal - discount);
 
-  const applyCoupon = () => {
-    if (!couponResult) return;
-    if (couponResult.ok) {
-      setApplied({ code: couponResult.code, discount: couponResult.discount });
-      cart.setCoupon(couponResult.code);
-      toast.success(`Cupom ${couponResult.code} aplicado!`);
-    } else {
-      setApplied(null);
-      cart.setCoupon(null);
-      toast.error(couponResult.error);
-    }
-  };
-
   const removeCoupon = () => {
     setApplied(null);
     setCode("");
+    setCouponError(null);
     cart.setCoupon(null);
   };
 
@@ -172,20 +179,21 @@ export default function CartPage() {
                 onChange={(e) => {
                   setCode(e.target.value.toUpperCase());
                   setApplied(null);
+                  setCouponError(null);
                 }}
                 className="h-12 flex-1 rounded-2xl bg-muted/40 px-5 text-base placeholder:text-muted-foreground"
               />
               <Button
                 variant="outline"
-                onClick={applied ? removeCoupon : applyCoupon}
-                disabled={!applied && !couponResult?.ok}
+                onClick={applied ? removeCoupon : () => void applyCoupon()}
+                disabled={checking || (!applied && code.trim().length < 3)}
                 className="h-12 rounded-2xl border-border bg-card px-6 text-base font-bold"
               >
-                <Ticket className="mr-2 size-4.5" /> {applied ? "Remover" : "Aplicar"}
+                <Ticket className="mr-2 size-4.5" /> {applied ? "Remover" : checking ? "Conferindo" : "Aplicar"}
               </Button>
             </div>
-            {couponResult && !couponResult.ok && code.length >= 3 && (
-              <p className="mt-2 text-xs text-red-500">{couponResult.error}</p>
+            {couponError && (
+              <p className="mt-2 text-xs text-red-500">{couponError}</p>
             )}
 
             <Separator className="my-5" />
