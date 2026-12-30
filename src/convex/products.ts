@@ -29,6 +29,24 @@ export const listActive = query({
     await readActiveProducts(ctx, { categoryId, search, sort, limit }),
 });
 
+/** Busca da vitrine: só o card (nome, preço, foto). Sem receita de entrega. */
+export const search = query({
+  args: { q: v.string(), limit: v.optional(v.number()) },
+  handler: async (ctx, { q, limit }) => {
+    const term = q.trim();
+    if (term.length < 2) return [];
+    const products = await readActiveProducts(ctx, { search: term, limit: Math.min(limit ?? 8, 12) });
+    return products.map((p) => ({
+      _id: p._id,
+      name: p.name,
+      slug: p.slug,
+      image: p.image,
+      priceCents: p.priceCents,
+      compareAtPriceCents: p.compareAtPriceCents,
+    }));
+  },
+});
+
 export const listFeatured = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, { limit }) => {

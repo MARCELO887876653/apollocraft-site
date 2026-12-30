@@ -6,6 +6,7 @@ import { useStoreShell } from "@/lib/storefront";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 import { MaintenanceGate } from "@/components/store/MaintenanceGate";
+import { ProductSearch } from "@/components/store/ProductSearch";
 import {
   isClientPreview,
   storeAccess,
@@ -13,7 +14,7 @@ import {
   withoutClientPreview,
 } from "@/lib/maintenance";
 import {
-  ShoppingBag, ShoppingCart, Menu, X, MessageCircle, User, Check, Search, Loader2, Wrench,
+  ShoppingBag, ShoppingCart, Menu, X, MessageCircle, User, Check, Loader2, Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -176,17 +177,7 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
                 <User className="size-5" />
               </Link>
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              asChild
-              aria-label="Buscar produtos"
-              className="rounded-full text-muted-foreground hover:text-foreground"
-            >
-              <Link to="/loja">
-                <Search className="size-5" />
-              </Link>
-            </Button>
+            <ProductSearch />
             <Button
               variant="white"
               size="icon-lg"

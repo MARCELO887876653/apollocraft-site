@@ -64,6 +64,7 @@ import type * as paymentsData from "../paymentsData.js";
 import type * as products from "../products.js";
 import type * as profile from "../profile.js";
 import type * as retention from "../retention.js";
+import type * as seasonal from "../seasonal.js";
 import type * as settings from "../settings.js";
 import type * as stats from "../stats.js";
 import type * as statsRollups from "../statsRollups.js";
@@ -137,6 +138,7 @@ declare const fullApi: ApiFromModules<{
   products: typeof products;
   profile: typeof profile;
   retention: typeof retention;
+  seasonal: typeof seasonal;
   settings: typeof settings;
   stats: typeof stats;
   statsRollups: typeof statsRollups;
