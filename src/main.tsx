@@ -34,6 +34,7 @@ import {
   checkDeployment,
   type DeploymentFailure,
 } from "@/lib/deployment-status";
+import { ProductRowSkeleton } from "@/components/store/ProductSkeleton";
 import {
   StoreShellProvider,
   useStoreShell,
@@ -141,20 +142,27 @@ if (typeof window !== "undefined") {
  */
 function RouteLoading() {
   const shell = useStoreShell();
-  const storeName = shell?.store?.name ?? "ApolloCraft Shop";
+  const storeName = shell?.store?.name;
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="flex h-16 items-center border-b border-border/60 px-4">
-        <span className="text-sm font-extrabold tracking-tight uppercase">{storeName}</span>
+      <div className="flex h-[72px] items-center gap-3 border-b border-border/60 px-4">
+        <div className="size-11 shrink-0 animate-pulse rounded-xl bg-muted" />
+        {storeName ? (
+          <span className="truncate text-lg font-extrabold tracking-tight">{storeName}</span>
+        ) : (
+          <div className="h-5 w-40 animate-pulse rounded bg-muted" />
+        )}
+        <div className="ml-auto flex gap-2">
+          <div className="size-11 animate-pulse rounded-full bg-muted" />
+          <div className="size-11 animate-pulse rounded-2xl bg-muted" />
+        </div>
       </div>
       <div className="mx-auto w-full max-w-7xl px-4 py-12" aria-busy="true" aria-live="polite">
         <span className="sr-only">Carregando a página…</span>
-        <div className="h-10 w-2/3 max-w-md animate-pulse rounded-xl bg-muted/60" />
-        <div className="mt-4 h-5 w-1/2 max-w-sm animate-pulse rounded bg-muted/40" />
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-muted/40" />
-          ))}
+        <div className="h-10 w-2/3 max-w-md animate-pulse rounded-xl bg-muted/70" />
+        <div className="mt-4 h-5 w-1/2 max-w-sm animate-pulse rounded bg-muted/50" />
+        <div className="mt-10">
+          <ProductRowSkeleton />
         </div>
       </div>
     </div>

@@ -85,7 +85,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           </Link>
 
           <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
-            <span className="text-lg font-extrabold text-white">{formatBRL(product.priceCents)}</span>
+            <span className="text-lg font-extrabold text-primary">{formatBRL(product.priceCents)}</span>
             {discount > 0 && (
               <span className="text-xs text-muted-foreground line-through">
                 {formatBRL(product.compareAtPriceCents!)}
@@ -94,14 +94,14 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           </div>
 
           <div className="mt-auto pt-1.5">
-            <motion.div whileTap={{ scale: 0.97 }}>
+            <motion.div whileTap={{ scale: 0.96 }}>
               {/* Clicar em comprar abre o produto — de lá, "Comprar agora" vai pro pagamento */}
               <Link
                 to={`/produto/${product.slug}`}
                 aria-disabled={outOfStock}
                 onClick={(e) => outOfStock && e.preventDefault()}
                 className={cn(
-                  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-xs font-bold text-zinc-950 transition-colors hover:bg-zinc-200",
+                  "inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-sm font-bold text-zinc-950 transition-colors hover:bg-zinc-200",
                   outOfStock && "pointer-events-none opacity-50",
                 )}
               >

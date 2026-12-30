@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
 import { useStoreShell } from "@/lib/storefront";
 import { StoreLayout } from "@/components/store/StoreLayout";
+import { EmptyState } from "@/components/store/EmptyState";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/hooks/use-auth";
 import { formatBRL } from "@/lib/format";
@@ -114,11 +115,13 @@ export default function CheckoutPage() {
   if (cart.items.length === 0) {
     return (
       <StoreLayout>
-        <div className="mx-auto w-full max-w-3xl px-4 py-24 text-center">
-          <ShoppingBag className="mx-auto size-12 text-muted-foreground" />
-          <h1 className="mt-4 text-2xl font-bold">Carrinho vazio</h1>
-          <Button className="mt-6 rounded-xl bg-white font-bold text-zinc-950 hover:bg-zinc-200" onClick={() => navigate("/loja")}>Ver catálogo</Button>
-        </div>
+        <EmptyState
+          icon={ShoppingBag}
+          title="Carrinho vazio"
+          text="Coloque um produto no carrinho para gerar o PIX."
+          actionLabel="Ver catálogo"
+          actionTo="/categorias"
+        />
       </StoreLayout>
     );
   }

@@ -1,4 +1,5 @@
 import { useQuery } from "convex/react";
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { api } from "@/convex/_generated/api";
@@ -59,6 +60,9 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
 
   const navItems = (menu ?? []).filter(Boolean);
   const storeName = store?.name ?? "ApolloCraft Shop";
+  const reduceMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Quem vê o quê (regra em @/lib/maintenance, com testes).
   const clientPreview = isClientPreview(location.search);
@@ -166,7 +170,7 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
                 rel={item.newTab ? "noreferrer" : undefined}
                 className={cn(
                   "rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-                  item.url.startsWith("/") && location.pathname === item.url && "text-foreground",
+                  item.url.startsWith("/") && location.pathname === item.url && "bg-accent text-foreground",
                 )}
               >
                 {item.label}
@@ -217,7 +221,7 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         {mobileOpen && (
-          <nav id="menu-mobile" className="border-t bg-background/95 px-4 py-2 backdrop-blur-xl md:hidden">
+          <nav id="menu-mobile" className="menu-pop border-t bg-background/95 px-4 py-2 backdrop-blur-xl md:hidden">
             {(navItems.length ? navItems : [{ label: "Início", url: "/" }]).map((item, i) => (
               <a
                 key={i}
@@ -231,7 +235,16 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      <main id="conteudo" className="flex-1">{children}</main>
+      <motion.main
+        id="conteudo"
+        key={location.pathname}
+        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.21, 0.47, 0.32, 0.98] }}
+        className="flex-1"
+      >
+        {children}
+      </motion.main>
 
       <footer className="mt-auto border-t bg-muted/20">
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 px-4 py-14 text-center">
@@ -264,10 +277,10 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
             <Link to="/conta" className="text-sm text-muted-foreground transition-colors hover:text-foreground sm:text-base">
               Minha Conta
             </Link>
-            <Link to="/painel" className="text-sm text-muted-foreground transition-colors hover:text-foreground sm:text-base">
-              Painel Admin
-            </Link>
           </div>
+          <Link to="/painel" className="text-xs text-muted-foreground/80 underline-offset-4 hover:underline">
+            Área da equipe
+          </Link>
           <div className="flex items-center gap-4 pt-1">
             {store?.discord && (
               <a

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
 import { List, ArrowRight, Package } from "lucide-react";
+import { EmptyState } from "@/components/store/EmptyState";
 import { StoreLayout } from "@/components/store/StoreLayout";
 
 type Category = {
@@ -42,10 +43,12 @@ export default function CategoriesPage() {
             ))}
           </div>
         ) : categories.length === 0 ? (
-          <div className="mt-10 flex flex-col items-center gap-3 rounded-2xl border border-dashed p-16 text-center text-muted-foreground">
-            <Package className="size-10 opacity-40" />
-            Nenhuma categoria cadastrada ainda.
-          </div>
+          <EmptyState
+            icon={Package}
+            title="Nenhuma categoria ainda"
+            text="Assim que uma categoria for publicada, ela aparece aqui."
+            titleAs="p"
+          />
         ) : (
           <motion.div
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07 } } }}
