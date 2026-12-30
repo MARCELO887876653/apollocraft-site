@@ -35,7 +35,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.06, 0.3), ease: [0.21, 0.47, 0.32, 0.98] }}
-      className="group relative overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_0_30px_-6px_rgb(56_189_248/0.4)]"
+      className="group relative overflow-hidden rounded-2xl border bg-card shadow-sm transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_0_30px_-6px_rgb(56_189_248/0.4)]"
     >
       {/* brilho neon no hover */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-500/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
