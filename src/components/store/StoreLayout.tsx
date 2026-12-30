@@ -58,7 +58,24 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navItems = (menu ?? []).filter(Boolean);
+  const saved = (menu ?? []).filter((item) => item?.label && item.url);
+  const menuHasCategories = saved.some((item) => item.url.includes("/categoria"));
+  const listed = useQuery(api.categories.listPublic, menuHasCategories ? "skip" : {}) as
+    | Array<{ name: string; slug: string; parentId?: string; active?: boolean }>
+    | undefined;
+  const topLevel = menuHasCategories ? [] : (listed ?? []).filter((c) => !c.parentId && c.active !== false);
+  const categoryLinks = topLevel.slice(0, 4).map((c) => ({ label: c.name, url: `/categoria/${c.slug}` }));
+  const home = saved.find((item) => item.url === "/") ?? { label: "Início", url: "/" };
+  const otherSaved = saved.filter((item) => item.url !== "/");
+  const categoriesLink = { label: "Categorias", url: "/categorias" };
+  const tabletItems = menuHasCategories ? [home, ...otherSaved] : [home, ...otherSaved, categoriesLink];
+  const desktopItems = [
+    home,
+    ...otherSaved,
+    ...categoryLinks,
+    ...(!menuHasCategories && topLevel.length > categoryLinks.length ? [categoriesLink] : []),
+  ];
+  const navItems = desktopItems;
   const storeName = store?.name ?? "ApolloCraft Shop";
   const reduceMotion =
     typeof window !== "undefined" &&
@@ -161,20 +178,12 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <nav className="ml-4 hidden items-center gap-1 md:flex">
-            {(navItems.length ? navItems : [{ label: "Início", url: "/" }]).map((item, i) => (
-              <a
-                key={i}
-                href={item.url}
-                target={item.newTab ? "_blank" : undefined}
-                rel={item.newTab ? "noreferrer" : undefined}
-                className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-                  item.url.startsWith("/") && location.pathname === item.url && "bg-accent text-foreground",
-                )}
-              >
-                {item.label}
-              </a>
+          <nav className="ml-2 hidden min-w-0 flex-1 items-center gap-1 md:flex">
+            {tabletItems.map((item) => (
+              <Link key={"t-" + item.url} to={item.url} className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden">{item.label}</Link>
+            ))}
+            {desktopItems.map((item) => (
+              <Link key={"d-" + item.url} to={item.url} className="hidden shrink-0 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:inline-flex">{item.label}</Link>
             ))}
           </nav>
 
