@@ -5,24 +5,27 @@ description: Visual da ApolloCraft Shop. Usar ao mexer em página, card, botão,
 
 # Loja — interface
 
-A loja já tem identidade: fundo navy, texto claro, um acento azul-gelo. Não inventar outra paleta, outra fonte, nem gradiente roxo.
+Identidade fechada: fundo navy, texto claro, um acento azul-gelo, fonte Outfit. Não inventar outra paleta, nem gradiente roxo, nem cursor personalizado.
+
+Skills de terceiros (pacotes soltos no GitHub) não entram no repositório. O que vale daqui foi filtrado de práticas públicas de interface (Addy Osmani / engenharia de UI) e de motion: só o que cabe nesta loja.
 
 ## O que não fazer
 
-- Não animar blur grande em loop. Isso trava o scroll no celular.
+- Não animar blur grande em loop.
 - Não usar `transition-all`. Animar só transform, opacity, cor, borda ou sombra.
 - Não colocar blur de entrada em lista de produtos.
 - Não abrir consulta nova no Convex só para enfeitar a tela.
-- Não usar emoji no lugar de ícone. A loja usa lucide.
+- Não usar emoji no lugar de ícone de interface. A loja usa lucide.
+- Não espremer o card horizontal (`ProductCard`) em duas colunas no celular. Uma coluna no telefone, duas no tablet, três no desktop. Card quadrado de categoria pode ficar em duas colunas.
 
 ## Movimento
 
-- Entrada de página: opacidade + 12px para cima, uma vez, 200–400ms.
-- Botão ao toque: scale 0.96, 150ms, ease-out. Nunca menor que 0.95.
-- Saída mais curta que a entrada.
-- Hover de card: só translate, borda e sombra.
-- Respeitar `prefers-reduced-motion` (já está no `src/index.css`).
+- Entrada: opacidade + 12px, uma vez, até 400ms.
+- Botão ao toque: scale 0.96, 150ms. Nunca menor que 0.95.
+- Alvo de toque de pelo menos 44px.
+- Respeitar `prefers-reduced-motion`.
+- Foco visível no teclado. O link "Pular para o conteúdo" fica no layout.
 
 ## Hierarquia
 
-Uma ação principal por tela. Alvo de toque de pelo menos 44px. Estado vazio, carregando e erro fazem parte da tela — não deixar bloco em branco.
+Uma ação principal por tela. Estado vazio, carregando e erro fazem parte da tela.

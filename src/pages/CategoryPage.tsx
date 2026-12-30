@@ -43,7 +43,7 @@ function CategoryProductCard({ product, index }: { product: Product; index: numb
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.3) }}
-      className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_0_30px_-6px_rgb(56_189_248/0.4)]"
+      className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_0_30px_-6px_rgb(56_189_248/0.4)]"
     >
       <Link
         to={`/produto/${product.slug}`}

@@ -57,7 +57,7 @@ export default function CategoriesPage() {
               <motion.div key={c._id} variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.45 } } }} whileHover={{ y: -4 }}>
                 <Link
                   to={`/categoria/${c.slug}`}
-                  className="group flex h-full items-center gap-4 rounded-2xl border bg-card p-4 transition-all duration-300 hover:border-sky-500/40 hover:shadow-[0_0_28px_-8px_rgb(56_189_248/0.4)]"
+                  className="group flex h-full items-center gap-4 rounded-2xl border bg-card p-4 transition-[border-color,box-shadow] duration-200 ease-out hover:border-sky-500/40 hover:shadow-[0_0_28px_-8px_rgb(56_189_248/0.4)]"
                 >
                   <div
                     className="relative size-20 shrink-0 overflow-hidden rounded-xl transition-transform duration-300 group-hover:scale-105"
