@@ -1,8 +1,9 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
+import { createHmac } from "node:crypto";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import schema from "../schema";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 
 const modules = import.meta.glob(["../**/*.ts", "!../**/*.test.ts"]);
 
@@ -23,7 +24,7 @@ const MP_PIX = {
   },
 };
 
-async function seedOrder(t: T, opts: { withOwner?: boolean } = {}) {
+async function seedOrder(t: T, opts: { withOwner?: boolean; webhookSecret?: string } = {}) {
   return await t.run(async (ctx) => {
     const now = Date.now();
     const productId = await ctx.db.insert("products", {
@@ -49,7 +50,10 @@ async function seedOrder(t: T, opts: { withOwner?: boolean } = {}) {
     });
     await ctx.db.insert("settings", {
       key: "gateway_mercadopago",
-      value: { accessToken: "TEST-MP-TOKEN" },
+      value: {
+        accessToken: "TEST-MP-TOKEN",
+        ...(opts.webhookSecret ? { webhookSecret: opts.webhookSecret } : {}),
+      },
       updatedAt: now,
     });
     await ctx.db.insert("settings", {
@@ -138,5 +142,78 @@ describe("payments.createPixPayment", () => {
       t.action(api.payments.createPixPayment, { orderId }),
     ).rejects.toThrow(/Acesso negado/);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("confirmação PIX com Mercado Pago simulado", () => {
+  async function createPendingPayment(webhookSecret?: string) {
+    const t = convexTest(schema, modules);
+    const { orderId } = await seedOrder(t, { webhookSecret });
+    const gateway = vi.fn<typeof fetch>(async (_input, options) =>
+      options?.method === "POST"
+        ? Response.json(MP_PIX, { status: 201 })
+        : Response.json({ id: MP_PIX.id, status: "approved", transaction_amount: 21.99 }),
+    );
+    vi.stubGlobal("fetch", gateway);
+    await t.action(api.payments.createPixPayment, { orderId, token: "tok-pedido" });
+    return { t, gateway, readOrder: () => t.run(ctx => ctx.db.get(orderId)) };
+  }
+
+  const body = JSON.stringify({ type: "payment", data: { id: String(MP_PIX.id) } });
+  const requestId = "webhook-test";
+  const timestamp = "1798660800";
+  const signature = createHmac("sha256", "local-test-secret")
+    .update(`id:${MP_PIX.id};request-id:${requestId};ts:${timestamp};`)
+    .digest("hex");
+
+  test.each([true, false])("o webhook confirma o PIX uma só vez (segredo configurado: %s)", async (signed) => {
+    const { t, gateway, readOrder } = await createPendingPayment(signed ? "local-test-secret" : undefined);
+    const sendEvent = () => t.fetch("/webhooks/mercadopago", {
+      method: "POST",
+      body,
+      headers: signed
+        ? { "x-request-id": requestId, "x-signature": `ts=${timestamp},v1=${signature}` }
+        : { "x-request-id": requestId },
+    });
+
+    expect((await sendEvent()).status).toBe(200);
+    expect(gateway).toHaveBeenLastCalledWith(
+      `https://api.mercadopago.com/v1/payments/${MP_PIX.id}`,
+      { headers: { Authorization: "Bearer TEST-MP-TOKEN" } },
+    );
+    const paidOrder = await readOrder();
+    expect(paidOrder?.paymentStatus).toBe("paid");
+    expect(paidOrder?.statusHistory.filter(entry => entry.status === "paid")).toHaveLength(1);
+
+    expect((await sendEvent()).status).toBe(200);
+    expect(await readOrder()).toEqual(paidOrder);
+  });
+
+  test("o handler recusa assinatura inválida antes de consultar o gateway", async () => {
+    const { t, gateway, readOrder } = await createPendingPayment("local-test-secret");
+    const pendingOrder = await readOrder();
+    gateway.mockClear();
+
+    expect(await t.action(api.payments.handleWebhook, {
+      body, requestId, signatureHeader: `ts=${timestamp},v1=${"0".repeat(64)}`,
+    })).toEqual({ ok: false, code: 401 });
+    const response = await t.fetch("/webhooks/mercadopago", {
+      method: "POST",
+      body,
+      headers: { "x-request-id": requestId, "x-signature": `ts=${timestamp},v1=${"0".repeat(64)}` },
+    });
+    // O endpoint confirma recebimento; o handler ainda impede o processamento.
+    expect(response.status).toBe(200);
+    expect(gateway).not.toHaveBeenCalled();
+    expect(await readOrder()).toEqual(pendingOrder);
+  });
+
+  test("a reconciliação confirma um PIX pendente mesmo sem webhook", async () => {
+    const { t, readOrder } = await createPendingPayment();
+    expect((await readOrder())?.paymentStatus).toBe("pending");
+
+    expect(await t.action(internal.payments.reconcilePending, {})).toMatchObject({ checked: 1, synced: 1 });
+    expect((await readOrder())?.paymentStatus).toBe("paid");
+    expect(await t.action(internal.payments.reconcilePending, {})).toMatchObject({ checked: 0, synced: 0 });
   });
 });
