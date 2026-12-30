@@ -6,7 +6,7 @@ import { api } from "@/convex/_generated/api";
 import { CouponField } from "@/components/store/CouponField";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { EmptyState } from "@/components/store/EmptyState";
-import { useCart } from "@/lib/cart";
+import { cartItemHref, useCart } from "@/lib/cart";
 import { formatBRL } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -79,7 +79,7 @@ export default function CartPage() {
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <Link to="/loja" className="block truncate font-bold uppercase hover:text-sky-400">
+                      <Link to={cartItemHref(item.slug)} className="block truncate font-bold uppercase hover:text-sky-400">
                         {item.name}
                       </Link>
                       <p className="text-sm text-muted-foreground">{formatBRL(item.unitPriceCents)}</p>

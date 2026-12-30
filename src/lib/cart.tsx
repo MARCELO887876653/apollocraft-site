@@ -162,6 +162,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
+export function cartItemHref(slug?: string): string {
+  return slug ? `/produto/${slug}` : "/loja";
+}
+
 export function useCart(): CartContextValue {
   const ctx = useContext(CartContext);
   if (!ctx) throw new Error("useCart deve ser usado dentro de CartProvider");
